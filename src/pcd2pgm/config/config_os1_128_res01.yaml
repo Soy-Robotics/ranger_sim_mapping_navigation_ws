@@ -1,0 +1,38 @@
+pcd2pgm_node:
+  ros__parameters:
+    # 0.1 m 栅格地图专用配置（输入：16_level_map.pcd）
+    pcd_path: "/home/nvidia/maps/16_level_map.pcd"
+    output_dir: "/home/nvidia/maps"
+    save_map_name: "16_level_map_res01"
+
+    # 栅格化：分辨率 0.1 m
+    resolution: 0.1
+    min_points_per_cell: 1
+
+    # 障碍物高度带（相对局部地面，单位 m）
+    h_min: 0.10
+    h_max: 1.50
+
+    # 预处理：与栅格分辨率一致取 0.1 m，避免 91M 点大图体素化过慢/占内存
+    downsample_leaf_size: 0.1
+
+    # ROI 裁剪：剔除 16_level_map.pcd 中 15 个远端离群点（±140m），防止 VoxelGrid 溢出跳过降采样
+    crop_x_min: -50.0
+    crop_x_max: 35.0
+    crop_y_min: -45.0
+    crop_y_max: 25.0
+    crop_z_min: -10.0
+    crop_z_max: 15.0
+
+    # PMF 地面分割
+    max_window_size: 32
+    slope: 1.0
+    initial_distance: 0.3
+    max_distance: 2.5
+
+    # SOR 去噪
+    mean_k: 20
+    stddev_mul: 1.0
+
+    # 调试图（true 时在 output_dir 额外输出 4 个中间 pcd）
+    save_all_cloud: false

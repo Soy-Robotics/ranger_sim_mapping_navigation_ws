@@ -1,0 +1,75 @@
+# FAST-LIO2 config for Ouster OS-1-128 (FW v2.5.3, SN 992146000237)
+# Sensor IP: 172.168.1.100  ->  udp_dest: 172.168.1.50 (this Jetson's eth2)
+#
+# Sensor live config (read from /api/v1/sensor/config):
+#   lidar_mode      : 1024x10  -> 1024 columns/frame, 10 Hz, 128 beams => 131072 pts/frame
+#   udp_profile_lidar: RNG19_RFL8_SIG16_NIR16
+#   udp_profile_imu : LEGACY (single return, raw accel/gyro in os_imu frame)
+#   timestamp_mode  : TIME_FROM_INTERNAL_OSC (lidar + IMU share sensor clock)
+#
+# Driver (ouster_ros 0.15.3) topics:
+#   /ouster/points  (frame_id = os_lidar,  default point_cloud_frame=os_lidar in driver_params.yaml)
+#   /ouster/imu     (frame_id = os_imu)
+#
+# Factory extrinsics from sensor metadata:
+#   imu_to_sensor_transform   : R = I,              t = [ 6.253, -11.775,  7.645] mm
+#   lidar_to_sensor_transform : R = diag(-1,-1,1),  t = [ 0,      0,      36.18 ] mm
+# FAST-LIO wants p_imu = extrinsic_R * p_lidar + extrinsic_T (see laserMapping.cpp:221),
+# so for cloud in os_lidar / imu in os_imu:
+#   extrinsic_R = diag(-1,-1,1)   (180 deg about z)
+#   extrinsic_T = t_lidar_to_sensor - t_imu_to_sensor
+#               = [-6.253, 11.775, 28.535] mm = [-0.006253, 0.011775, 0.028535] m
+#
+# NOTE: if you launch the driver with point_cloud_frame:=os_sensor, the cloud is already
+# rotated into os_sensor (R = I vs os_imu). In that case use instead:
+#   extrinsic_R: [ 1., 0., 0.,  0., 1., 0.,  0., 0., 1.]
+#   extrinsic_T: [-0.006253, 0.011775, -0.007645]
+
+/**:
+    ros__parameters:
+        feature_extract_enable: false     # FAST-LIO2: direct registration, no feature extraction
+        point_filter_num: 4               # 131072 -> ~32k pts/frame (tune 3~6 for CPU load vs. accuracy)
+        max_iteration: 3
+        filter_size_surf: 0.5             # voxel size (m) for scan downsample; 0.3~0.5 indoor
+        filter_size_map: 0.5              # voxel size (m) for map downsample
+        cube_side_length: 1000.0          # local map cube side (m); > max mapping range
+        runtime_pos_log_enable: false
+        map_file_path: ""                 # 空: /map_save 服务与退出保存写同一路径（由 pcd_save.save_dir/file_name 决定）
+
+        common:
+            lid_topic:  "/ouster/points"
+            imu_topic:  "/ouster/imu"
+            time_sync_en: false           # same clock inside sensor; no external time sync needed
+            time_offset_lidar_to_imu: 0.0 # lidar & IMU timestamps from the same sensor clock
+
+        preprocess:
+            lidar_type: 3                 # 3 = OUST64 (enum: AVIA=1, VELO16=2, OUST64=3, MID360=4)
+            scan_line: 128                # OS-1-128 -> 128 beams
+            scan_rate: 10                 # 1024x10 -> 10 Hz
+            timestamp_unit: 3             # point `t` field unit: 0=s, 1=ms, 2=us, 3=ns (Ouster t is ns)
+            blind: 0.5                    # drop returns closer than 0.5 m (OS1 min range ~0.3 m)
+
+        mapping:
+            acc_cov: 0.1
+            gyr_cov: 0.1
+            b_acc_cov: 0.0001
+            b_gyr_cov: 0.0001
+            fov_degree: 360.0
+            det_range: 120.0              # OS-1-128 max usable range ~120 m
+            extrinsic_est_en: false       # factory-aligned same-sensor IMU: keep extrinsics fixed
+            extrinsic_T: [-0.006253, 0.011775, 0.028535]
+            extrinsic_R: [-1., 0., 0.,
+                          0., -1., 0.,
+                          0., 0., 1.]
+
+        publish:
+            path_en: true
+            scan_publish_en: true
+            dense_publish_en: false       # set true only when you need the full map cloud in RViz
+            scan_bodyframe_pub_en: true
+
+        pcd_save:
+            pcd_save_en: true
+            interval: -1                  # -1: save all frames into one pcd at exit
+            save_dir: ""                  # 保存目录; 空=src/FAST_LIO/PCD (launch 参数 save_dir 可覆盖)
+            file_name: "scans.pcd"        # 文件名 (可写绝对路径; launch 参数 save_file 可覆盖)

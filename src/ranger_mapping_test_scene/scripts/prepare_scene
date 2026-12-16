@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+from pathlib import Path
+import os
+import subprocess
+import tempfile
+import xml.etree.ElementTree as E
+from ament_index_python.packages import get_package_share_directory
+
+package = 'ranger_mini_v3_upper_description'
+share = Path(get_package_share_directory(package))
+scene = Path(get_package_share_directory('ranger_mapping_test_scene'))
+xacro_file = share / 'urdf/ranger_mini_v3_upper.urdf.xacro'
+robot_xml = subprocess.check_output(['xacro', str(xacro_file)])
+robot = E.ElementTree(E.fromstring(robot_xml))
+for mesh in robot.findall('.//mesh'):
+    uri = mesh.get('filename')
+    prefix = f'package://{package}/'
+    if not uri.startswith(prefix):
+        raise ValueError(f'Unexpected mesh URI: {uri}')
+    path = share / uri[len(prefix):]
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    mesh.set('filename', path.as_uri())
+with tempfile.TemporaryDirectory(prefix='ranger_scene_') as tmp:
+    urdf = Path(tmp) / 'ranger.urdf'
+    robot.write(urdf, encoding='utf-8', xml_declaration=True)
+    output = subprocess.check_output(['ign', 'sdf', '-p', str(urdf)])
+model = E.fromstring(output).find('model')
+if model is None or len(model.findall('joint')) != 8:
+    raise RuntimeError('Could not convert Ranger model to SDF')
+pose_plugin = E.SubElement(model, 'plugin', {
+    'filename': 'ignition-gazebo-pose-publisher-system',
+    'name': 'ignition::gazebo::systems::PosePublisher'})
+E.SubElement(pose_plugin, 'publish_model_pose').text = 'true'
+E.SubElement(pose_plugin, 'publish_link_pose').text = 'false'
+E.SubElement(pose_plugin, 'publish_nested_model_pose').text = 'true'
+E.SubElement(pose_plugin, 'update_frequency').text = '20'
+model.insert(0, E.Element('pose'))
+scene_name = os.environ.get('RANGER_SCENE', 'high_speed_corridor')
+spawns = {'mapping_test': '-3.0 -1.2 0.02 0 0 0',
+          'high_speed_corridor': '-34 0 0.02 0 0 0',
+          'loop_corridor': '-13.5 -10.5 0.02 0 0 0'}
+if scene_name not in spawns:
+    raise ValueError(f'Unknown Ranger scene: {scene_name}')
+model.find('pose').text = spawns[scene_name]
+world = E.parse(scene / f'worlds/{scene_name}.sdf')
+world.find('world').append(model)
+E.indent(world)
+output = Path(tempfile.gettempdir()) / f'ranger_{scene_name}_{os.getuid()}.sdf'
+world.write(output, encoding='utf-8', xml_declaration=True)
+print(output)

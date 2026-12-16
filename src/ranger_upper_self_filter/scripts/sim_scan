@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+import gzip
+from pathlib import Path
+
+from ament_index_python.packages import get_package_share_directory
+import numpy as np
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import PointCloud2, PointField
+
+
+class SimScan(Node):
+    def __init__(self):
+        super().__init__('ranger_upper_sim_scan')
+        share = Path(get_package_share_directory('ranger_upper_self_filter'))
+        sample = gzip.decompress((share/'data/test_scan.bin.gz').read_bytes())
+        dtype = np.dtype([
+            ('x', '<f4'), ('y', '<f4'), ('z', '<f4'), ('ring', '<u2'),
+            ('truth', 'u1'), ('pad', 'u1')
+        ])
+        points = np.frombuffer(sample, dtype=dtype).copy()
+        # The simulated ROS cloud does not expose labels to the filter.
+        points['truth'] = 0
+        points['pad'] = 0
+        self.scan = PointCloud2()
+        self.scan.header.frame_id = 'ranger_os1_model_lidar'
+        self.scan.width = 1024
+        self.scan.height = 128
+        if len(points) != self.scan.width*self.scan.height:
+            raise ValueError('Unexpected scan dimensions')
+        self.scan.fields = [
+            PointField(name=name, offset=offset, datatype=datatype, count=1)
+            for name, offset, datatype in [
+                ('x', 0, PointField.FLOAT32), ('y', 4, PointField.FLOAT32),
+                ('z', 8, PointField.FLOAT32), ('ring', 12, PointField.UINT16),
+            ]
+        ]
+        self.scan.point_step = dtype.itemsize
+        self.scan.row_step = self.scan.point_step*self.scan.width
+        self.scan.data = points.tobytes()
+        self.scan.is_dense = False
+        self.publisher = self.create_publisher(PointCloud2, '/sim/ouster/points', qos_profile_sensor_data)
+        self.timer = self.create_timer(0.1, self.publish)
+
+    def publish(self):
+        self.scan.header.stamp = self.get_clock().now().to_msg()
+        self.publisher.publish(self.scan)
+
+
+def main():
+    rclpy.init()
+    node = SimScan()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()
+

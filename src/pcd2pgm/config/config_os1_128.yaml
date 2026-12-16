@@ -1,0 +1,32 @@
+pcd2pgm_node:
+  ros__parameters:
+    # 下面三项均可在启动时用 launch 参数覆盖：pcd_path:=... output_dir:=... save_map_name:=...
+    # 输入：FAST-LIO2 在 Ctrl+C 退出时自动保存的点云地图
+    pcd_path: "/home/nvidia/navigation_controller_ws_ros2/src/FAST_LIO/PCD/scans.pcd"
+    # 输出目录与地图名（生成 map.pgm / map.yaml）
+    output_dir: "/home/nvidia/navigation_controller_ws_ros2/maps"
+    save_map_name: "map"
+
+    # 栅格化
+    resolution: 0.05
+    min_points_per_cell: 1
+
+    # 障碍物高度带（相对局部地面，单位 m）
+    h_min: 0.10
+    h_max: 1.50
+
+    # 预处理
+    downsample_leaf_size: 0.05
+
+    # PMF 地面分割
+    max_window_size: 32
+    slope: 1.0
+    initial_distance: 0.3
+    max_distance: 2.5
+
+    # SOR 去噪
+    mean_k: 20
+    stddev_mul: 1.0
+
+    # 调试图（true 时在 output_dir 额外输出 4 个中间 pcd）
+    save_all_cloud: false

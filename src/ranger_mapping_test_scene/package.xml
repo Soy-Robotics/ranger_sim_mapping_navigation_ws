@@ -1,0 +1,2 @@
+<?xml version="1.0"?>
+<package format="3"><name>ranger_mapping_test_scene</name><version>0.1.0</version><description>Indoor mapping test world for Ranger Mini.</description><maintainer email="maintainer@example.com">Project maintainer</maintainer><license>Apache-2.0</license><buildtool_depend>ament_cmake</buildtool_depend><exec_depend>ament_index_python</exec_depend><exec_depend>ranger_mini_v3_upper_description</exec_depend><export><build_type>ament_cmake</build_type></export></package>

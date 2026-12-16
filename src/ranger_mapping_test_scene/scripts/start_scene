@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+scene="$(ros2 run ranger_mapping_test_scene prepare_scene | tail -1)"
+share="$(ros2 pkg prefix --share ranger_mapping_test_scene)"
+plugin_dir="${XDG_RUNTIME_DIR:-/tmp}/ranger_gazebo_plugins"
+mkdir -p "$plugin_dir"
+ln -sfn /usr/lib/aarch64-linux-gnu/ign-rendering-6/engine-plugins/libignition-rendering6-ogre.so.6 "$plugin_dir/libignition-rendering-ogre.so"
+export IGN_GAZEBO_PHYSICS_ENGINE_PATH=/usr/lib/aarch64-linux-gnu/ign-physics-5/engine-plugins
+export IGN_RENDERING_PLUGIN_PATH="$plugin_dir"
+export IGN_PARTITION="${IGN_PARTITION:-ranger_mapping_scene}"
+if [[ "${RANGER_SIM_HEADLESS:-false}" == "true" ]]; then
+    exec ign gazebo -s -r -v 3 --physics-engine libignition-physics5-dartsim-plugin.so.5 "$scene"
+fi
+gui_config="$share/config/gui.config"
+if [[ "${RANGER_SCENE:-loop_corridor}" == "high_speed_corridor" ]]; then
+    gui_config="$share/config/high_speed_gui.config"
+elif [[ "${RANGER_SCENE:-loop_corridor}" == "loop_corridor" ]]; then
+    gui_config="$share/config/loop_corridor_gui.config"
+fi
+exec ign gazebo -r -v 3 --physics-engine libignition-physics5-dartsim-plugin.so.5 --render-engine ogre --gui-config "$gui_config" "$scene"
