@@ -1,0 +1,480 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.8">
+  <world name="ranger_high_speed_corridor">
+    <gravity>0 0 -9.81</gravity>
+    <physics name="physics" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics" />
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands" />
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster" />
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu" />
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre</render_engine>
+    </plugin>
+    <light name="sun" type="directional">
+      <pose>0 0 8 0 0 0</pose>
+      <cast_shadows>false</cast_shadows>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.3 -1</direction>
+    </light>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <pose>0 0 -0.05 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>80 20 0.1</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>80 20 0.1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.38 0.40 0.43 1</ambient>
+            <diffuse>0.38 0.40 0.43 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_north">
+      <static>true</static>
+      <link name="link">
+        <pose>0 10 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>80 0.15 2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>80 0.15 2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.72 0.75 0.78 1</ambient>
+            <diffuse>0.72 0.75 0.78 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_south">
+      <static>true</static>
+      <link name="link">
+        <pose>0 -10 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>80 0.15 2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>80 0.15 2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.72 0.75 0.78 1</ambient>
+            <diffuse>0.72 0.75 0.78 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_east">
+      <static>true</static>
+      <link name="link">
+        <pose>40 0 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.15 20 2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.15 20 2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.72 0.75 0.78 1</ambient>
+            <diffuse>0.72 0.75 0.78 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_west">
+      <static>true</static>
+      <link name="link">
+        <pose>-40 0 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.15 20 2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.15 20 2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.72 0.75 0.78 1</ambient>
+            <diffuse>0.72 0.75 0.78 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_north_0">
+      <static>true</static>
+      <link name="link">
+        <pose>-30 9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.65 0.12 1</ambient>
+            <diffuse>0.90 0.65 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_south_0">
+      <static>true</static>
+      <link name="link">
+        <pose>-30 -9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.65 0.12 1</ambient>
+            <diffuse>0.90 0.65 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_north_1">
+      <static>true</static>
+      <link name="link">
+        <pose>-20 9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.35 0.85 1</ambient>
+            <diffuse>0.15 0.35 0.85 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_south_1">
+      <static>true</static>
+      <link name="link">
+        <pose>-20 -9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.35 0.85 1</ambient>
+            <diffuse>0.15 0.35 0.85 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_north_2">
+      <static>true</static>
+      <link name="link">
+        <pose>-10 9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.65 0.12 1</ambient>
+            <diffuse>0.90 0.65 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_south_2">
+      <static>true</static>
+      <link name="link">
+        <pose>-10 -9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.65 0.12 1</ambient>
+            <diffuse>0.90 0.65 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_north_3">
+      <static>true</static>
+      <link name="link">
+        <pose>0 9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.35 0.85 1</ambient>
+            <diffuse>0.15 0.35 0.85 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_south_3">
+      <static>true</static>
+      <link name="link">
+        <pose>0 -9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.35 0.85 1</ambient>
+            <diffuse>0.15 0.35 0.85 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_north_4">
+      <static>true</static>
+      <link name="link">
+        <pose>10 9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.65 0.12 1</ambient>
+            <diffuse>0.90 0.65 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_south_4">
+      <static>true</static>
+      <link name="link">
+        <pose>10 -9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.65 0.12 1</ambient>
+            <diffuse>0.90 0.65 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_north_5">
+      <static>true</static>
+      <link name="link">
+        <pose>20 9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.35 0.85 1</ambient>
+            <diffuse>0.15 0.35 0.85 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_south_5">
+      <static>true</static>
+      <link name="link">
+        <pose>20 -9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.15 0.35 0.85 1</ambient>
+            <diffuse>0.15 0.35 0.85 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_north_6">
+      <static>true</static>
+      <link name="link">
+        <pose>30 9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.65 0.12 1</ambient>
+            <diffuse>0.90 0.65 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="marker_south_6">
+      <static>true</static>
+      <link name="link">
+        <pose>30 -9.9 1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.4 0.04 1.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.90 0.65 0.12 1</ambient>
+            <diffuse>0.90 0.65 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

@@ -1,0 +1,16 @@
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <ReactiveSequence>
+      <RangerNavigationReady/>
+      <!-- Pause FollowPath only. Never spin, reverse or clear the map to escape a blockage. -->
+      <RangerWaitPath multi="true" wait_first="10.0" clear_time="1.0" max_wait="60.0"
+                      restart_speed="0.10" ahead="0.60" radius="0.46">
+        <Sequence>
+          <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="0.7"/>
+          <ComputePathThroughPoses goals="{goals}" path="{candidate}" planner_id="GridBased"/>
+        </Sequence>
+        <RangerFollowPath server_timeout="1000" path="{path}"/>
+      </RangerWaitPath>
+    </ReactiveSequence>
+  </BehaviorTree>
+</root>

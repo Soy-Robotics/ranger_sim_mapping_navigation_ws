@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.stl binary
+*.dae binary
+*.png binary
+*.pgm binary
+*.gz binary
+*.xyz binary

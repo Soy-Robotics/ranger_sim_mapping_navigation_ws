@@ -1,0 +1,27 @@
+pcd2pgm_node:
+  ros__parameters:
+
+    resolution: 0.05
+    min_points_per_cell: 1
+
+    h_min: 0.10
+    h_max: 0.84  # Match the upper bound of the Ranger navigation scan.
+
+    downsample_leaf_size: 0.1
+
+    # Flat Gazebo floors, relative to the initial IMU origin.
+    use_floor_plane: true
+    floor_z: -0.664365
+    floor_tolerance: 0.08
+
+    mean_k: 20
+    stddev_mul: 1.0
+
+    save_all_cloud: false
+
+    crop_x_min: -85.0
+    crop_x_max: 85.0
+    crop_y_min: -45.0
+    crop_y_max: 45.0
+    crop_z_min: -2.0
+    crop_z_max: 3.0

@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(ranger_mapping_test_scene)
+find_package(ament_cmake REQUIRED)
+install(PROGRAMS scripts/prepare_scene scripts/start_scene DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY worlds config DESTINATION share/${PROJECT_NAME})
+ament_package()

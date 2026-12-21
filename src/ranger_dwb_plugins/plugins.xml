@@ -1,0 +1,10 @@
+<library path="ranger_dwb_plugins">
+  <class type="ranger_dwb_plugins::RangerTrajectoryGenerator"
+         base_class_type="dwb_core::TrajectoryGenerator">
+    <description>Ranger Mini V3 parallel translation or stationary spin trajectory generator</description>
+  </class>
+  <class type="ranger_dwb_plugins::RangerMotionCritic"
+         base_class_type="dwb_core::TrajectoryCritic">
+    <description>Parallel steering with endpoint recentering and separate yaw alignment</description>
+  </class>
+</library>

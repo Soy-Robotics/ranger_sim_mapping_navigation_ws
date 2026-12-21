@@ -1,0 +1,789 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<sdf version="1.8">
+  <world name="ranger_loop_corridor">
+    <scene>
+      <grid>false</grid>
+      <ambient>0.47 0.49 0.53 1</ambient>
+      <background>0.09 0.14 0.20 1</background>
+    </scene>
+    <gravity>0 0 -9.81</gravity>
+    <physics name="physics" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics" />
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands" />
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster" />
+    <plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu" />
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre</render_engine>
+    </plugin>
+    <light name="sun" type="directional">
+      <pose>0 0 8 0 0 0</pose>
+      <cast_shadows>false</cast_shadows>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.3 -1</direction>
+    </light>
+    <model name="floor">
+      <static>true</static>
+      <link name="link">
+        <pose>0 0 -0.05 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>34 28 0.1</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>34 28 0.1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.21 .27 .32 1</ambient>
+            <diffuse>.21 .27 .32 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_outer_y0">
+          <pose>0 -13.35 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>32.785 0.085 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.57 .67 .69 1</ambient>
+            <diffuse>.57 .67 .69 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_outer_x0">
+          <pose>-16.35 0 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.085 26.615 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.57 .67 .69 1</ambient>
+            <diffuse>.57 .67 .69 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_outer_y1">
+          <pose>0 13.35 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>32.785 0.085 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.57 .67 .69 1</ambient>
+            <diffuse>.57 .67 .69 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_outer_x1">
+          <pose>16.35 0 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.085 26.615 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.57 .67 .69 1</ambient>
+            <diffuse>.57 .67 .69 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_inner_y0">
+          <pose>0 -7.65 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>21.41 0.11 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.16 .63 .66 1</ambient>
+            <diffuse>.16 .63 .66 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_inner_x0">
+          <pose>-10.65 0 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.11 15.19 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.16 .63 .66 1</ambient>
+            <diffuse>.16 .63 .66 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_inner_y1">
+          <pose>0 7.65 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>21.41 0.11 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.16 .63 .66 1</ambient>
+            <diffuse>.16 .63 .66 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_inner_x1">
+          <pose>10.65 0 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.11 15.19 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.16 .63 .66 1</ambient>
+            <diffuse>.16 .63 .66 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_S_y0">
+          <pose>0 -11.49 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>1.675 0.095 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_S_x0">
+          <pose>-0.79 -10.7 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.095 1.485 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_S_y1">
+          <pose>0 -9.91 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>1.675 0.095 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_S_x1">
+          <pose>0.79 -10.7 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.095 1.485 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_N_y0">
+          <pose>0 9.91 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>1.675 0.095 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_N_x0">
+          <pose>-0.79 10.7 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.095 1.485 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_N_y1">
+          <pose>0 11.49 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>1.675 0.095 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_N_x1">
+          <pose>0.79 10.7 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.095 1.485 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_E_y0">
+          <pose>13.7 -0.79 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>1.675 0.095 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_E_x0">
+          <pose>12.91 0 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.095 1.485 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_E_y1">
+          <pose>13.7 0.79 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>1.675 0.095 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_E_x1">
+          <pose>14.49 0 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.095 1.485 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_W_y0">
+          <pose>-13.7 0.21 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>1.675 0.095 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_W_x0">
+          <pose>-14.49 1 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.095 1.485 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_W_y1">
+          <pose>-13.7 1.79 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>1.675 0.095 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_W_x1">
+          <pose>-12.91 1 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.095 1.485 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_pallet_y0">
+          <pose>3 -12.59 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>1.675 0.095 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_pallet_x0">
+          <pose>2.21 -11.8 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.095 1.485 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_pallet_y1">
+          <pose>3 -11.01 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>1.675 0.095 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_pallet_x1">
+          <pose>3.79 -11.8 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.095 1.485 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.98 .63 .10 1</ambient>
+            <diffuse>.98 .63 .10 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_start_y0">
+          <pose>-13.5 -11.4 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>2.4 0.1 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.33 .84 .65 1</ambient>
+            <diffuse>.33 .84 .65 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_start_x0">
+          <pose>-14.65 -10.5 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.1 1.7 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.33 .84 .65 1</ambient>
+            <diffuse>.33 .84 .65 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_start_y1">
+          <pose>-13.5 -9.6 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>2.4 0.1 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.33 .84 .65 1</ambient>
+            <diffuse>.33 .84 .65 1</diffuse>
+          </material>
+        </visual>
+        <visual name="paint_start_x1">
+          <pose>-12.35 -10.5 0.051 0 0 0</pose>
+          <cast_shadows>false</cast_shadows>
+          <geometry>
+            <box>
+              <size>0.1 1.7 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.33 .84 .65 1</ambient>
+            <diffuse>.33 .84 .65 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="outer_north">
+      <static>true</static>
+      <link name="link">
+        <pose>0 14 1.1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>34 0.2 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>34 0.2 2.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.74 .82 .84 1</ambient>
+            <diffuse>.74 .82 .84 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="outer_south">
+      <static>true</static>
+      <link name="link">
+        <pose>0 -14 1.1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>34 0.2 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>34 0.2 2.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.74 .82 .84 1</ambient>
+            <diffuse>.74 .82 .84 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="outer_east">
+      <static>true</static>
+      <link name="link">
+        <pose>17 0 1.1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.2 28 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.2 28 2.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.74 .82 .84 1</ambient>
+            <diffuse>.74 .82 .84 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="outer_west">
+      <static>true</static>
+      <link name="link">
+        <pose>-17 0 1.1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.2 28 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.2 28 2.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.74 .82 .84 1</ambient>
+            <diffuse>.74 .82 .84 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="inner_north">
+      <static>true</static>
+      <link name="link">
+        <pose>0 7 1.1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>20 0.2 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>20 0.2 2.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.13 .49 .55 1</ambient>
+            <diffuse>.13 .49 .55 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="inner_south">
+      <static>true</static>
+      <link name="link">
+        <pose>0 -7 1.1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>20 0.2 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>20 0.2 2.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.13 .49 .55 1</ambient>
+            <diffuse>.13 .49 .55 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="inner_east">
+      <static>true</static>
+      <link name="link">
+        <pose>10 0 1.1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.2 14 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.2 14 2.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.13 .49 .55 1</ambient>
+            <diffuse>.13 .49 .55 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="inner_west">
+      <static>true</static>
+      <link name="link">
+        <pose>-10 0 1.1 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.2 14 2.2</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.2 14 2.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.13 .49 .55 1</ambient>
+            <diffuse>.13 .49 .55 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="obstacle_south">
+      <static>true</static>
+      <link name="link">
+        <pose>0 -10.7 0.55 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>0.38</radius>
+              <length>1.1</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>0.38</radius>
+              <length>1.1</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.96 .51 .12 1</ambient>
+            <diffuse>.96 .51 .12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="obstacle_east">
+      <static>true</static>
+      <link name="link">
+        <pose>13.7 0 0.7 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>0.42</radius>
+              <length>1.4</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>0.42</radius>
+              <length>1.4</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.96 .51 .12 1</ambient>
+            <diffuse>.96 .51 .12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="obstacle_north">
+      <static>true</static>
+      <link name="link">
+        <pose>0 10.7 0.5 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>0.35</radius>
+              <length>1.0</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>0.35</radius>
+              <length>1.0</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.96 .51 .12 1</ambient>
+            <diffuse>.96 .51 .12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="obstacle_west">
+      <static>true</static>
+      <link name="link">
+        <pose>-13.7 1 0.6 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <cylinder>
+              <radius>0.4</radius>
+              <length>1.2</length>
+            </cylinder>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <cylinder>
+              <radius>0.4</radius>
+              <length>1.2</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>.96 .51 .12 1</ambient>
+            <diffuse>.96 .51 .12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="pallet">
+      <static>true</static>
+      <link name="link">
+        <pose>3 -11.8 0.45 0 0 0</pose>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1 0.8 0.9</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1 0.8 0.9</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>.77 .31 .16 1</ambient>
+            <diffuse>.77 .31 .16 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
