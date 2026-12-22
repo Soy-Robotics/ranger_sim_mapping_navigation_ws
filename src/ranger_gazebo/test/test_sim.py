@@ -31,7 +31,7 @@ def test_geometry():
     assert origin('base_footprint_joint')[2] + origin('os_lidar_mount')[2] == pytest.approx(.6929)
     assert origin('os_lidar_mount')[0] == .2037
     assert origin('os_lidar_mount','rpy')[2] == pytest.approx(math.pi)
-    cfg = Path(share('fast_lio')) / 'config/os1_128_filtered.yaml'
+    cfg = Path(share('ranger_upper_self_filter')) / 'config/os1_128_filtered.yaml'
     ext = yaml.safe_load(cfg.read_text())['/**']['ros__parameters']['mapping']
     assert origin('os_imu_mount','rpy')[2] == pytest.approx(math.pi)
     assert ext['extrinsic_R'] == [-1,0,0,0,-1,0,0,0,1]

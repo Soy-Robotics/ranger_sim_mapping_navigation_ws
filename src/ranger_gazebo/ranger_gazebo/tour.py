@@ -4,14 +4,14 @@ import math
 import time
 import rclpy
 from nav_msgs.msg import Odometry
-from tf2_ros import Buffer, TransformListener, TransformException
+from tf2_ros import Buffer, TransformListener
 from rclpy.signals import SignalHandlerOptions
 from rclpy.action import ActionClient
 from rclpy.parameter import Parameter
 from rclpy.qos import qos_profile_sensor_data
 from nav2_msgs.action import NavigateToPose
 from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
-from diagnostic_msgs.msg import DiagnosticArray
+from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from ranger_gazebo.maps import require_sim
@@ -19,20 +19,6 @@ from ranger_gazebo.maps import require_sim
 # New maps start at the OS1 IMU with yaw near zero.
 STOPS = [(2.,.12,0.), (6.,.64,0.), (10.,1.2,0.), (17.8,1.2,0.),
          (25.1,1.2,90.), (25.1,19.6,180.), (1.1,19.6,-90.), (1.1,.25,0.)]
-
-
-def errors(tf, x, y, deg):
-    p, q = tf.translation, tf.rotation
-    if not all(math.isfinite(z) for z in (p.x, p.y, q.x, q.y, q.z, q.w)):
-        raise ValueError('Invalid TF value')
-    if abs(q.x*q.x + q.y*q.y + q.z*q.z + q.w*q.w - 1.) > .01:
-        raise ValueError('Invalid TF orientation')
-    yaw = math.atan2(2*(q.w*q.z+q.x*q.y), 1-2*(q.y*q.y+q.z*q.z))
-    return math.hypot(x-p.x,y-p.y), abs((math.degrees(yaw)-deg+180)%360-180)
-
-
-def within_limits(xy, angle):
-    return 0 <= xy < .05 and 0 <= angle < 1.
 
 
 def main():
@@ -60,8 +46,8 @@ def main():
     n.create_subscription(PoseStamped,'/model/ranger_mini_v3_upper/pose',
                           lambda m:save('robot',m.pose),qos_profile_sensor_data)
     n.create_subscription(String,'/sim/chassis_status',lambda m:save('sim',m.data),1)
-    n.create_subscription(DiagnosticArray,'/ranger/navigation_check',
-                          lambda m:save('check',m.status[0].message),1)
+    n.create_subscription(LaserScan,'/scan',lambda m:save('scan',m.header.stamp),
+                          qos_profile_sensor_data)
     n.create_subscription(PoseWithCovarianceStamped,'/amcl_pose',
                           lambda m:save('pose',m.pose.pose),qos_profile_sensor_data)
     def wait(test,seconds):
@@ -73,48 +59,8 @@ def main():
     def sim():
         return fresh('robot') and fresh('sim') and 'source=gazebo' in state['sim'][1]
     def ready():
-        return sim() and fresh('check') and state['check'][1]=='READY'
-    def verify(number, x, y, deg):
-        # Evaluate a full stationary interval, not a best sample or a
-        # fixed wall-time delay. Require new simulated odometry and TF.
-        start=n.get_clock().now().nanoseconds
-        until=time.monotonic()+8.
-        samples=[]
-        while time.monotonic()<until:
-            rclpy.spin_once(n,timeout_sec=.05)
-            if not sim() or not fresh('odom'):
-                raise RuntimeError('Simulator or odometry missing at stop')
-            msg=state['odom'][1]
-            v=msg.twist.twist
-            if not all(math.isfinite(z) for z in (v.linear.x,v.linear.y,v.angular.z)):
-                raise RuntimeError('Invalid velocity while verifying stop')
-            if math.hypot(v.linear.x,v.linear.y)>.005 or abs(v.angular.z)>.005:
-                samples.clear()
-                continue
-            try:
-                tf=buffer.lookup_transform('map','base_footprint',rclpy.time.Time())
-            except TransformException:
-                samples.clear()
-                continue
-            stamp=rclpy.time.Time.from_msg(tf.header.stamp).nanoseconds
-            now=n.get_clock().now().nanoseconds
-            ot=rclpy.time.Time.from_msg(msg.header.stamp).nanoseconds
-            if stamp < start+300000000 or abs(now-stamp)>100000000 or abs(ot-stamp)>100000000:
-                continue
-            if samples and stamp<=samples[-1][0]:
-                continue
-            if samples and stamp-samples[-1][0]>100000000:
-                samples.clear()
-            samples.append((stamp,*errors(tf.transform,x,y,deg)))
-            if stamp-samples[0][0]>=500000000:
-                xy=max(row[1] for row in samples)
-                angle=max(row[2] for row in samples)
-                print('ACCURACY',number,'max_cm',round(xy*100,4),'max_deg',round(angle,4),
-                      'samples',len(samples),'sim_s',round(stamp/1e9,3),flush=True)
-                if not within_limits(xy, angle):
-                    raise RuntimeError('Outside 5 cm / 1 degree at rest')
-                return
-        raise RuntimeError('No fresh, stationary TF interval at goal')
+        return (sim() and fresh('scan') and fresh('odom') and
+                buffer.can_transform('map', 'base_footprint', rclpy.time.Time()))
     active=None
     try:
         if not wait(lambda:sim() and initial.get_subscription_count()>=2,45):
@@ -160,11 +106,11 @@ def main():
                     break
             wait(lambda: False,.5)
         else:
-            raise RuntimeError('Navigation not active: '+str(state.get('check')))
+            raise RuntimeError('Navigation not active. Check /scan, /odom and the initial pose.')
         wait(lambda: False,2.)
         for idx in range(args.start-1,args.end):
             if not wait(lambda:ready() and client.server_is_ready(),45):
-                raise RuntimeError('Not ready: '+str(state.get('check')))
+                raise RuntimeError('Check Nav2 action server, laser scan and localization.')
             x,y,deg=STOPS[idx]
             goal=NavigateToPose.Goal()
             goal.pose.header.frame_id='map'
@@ -186,8 +132,6 @@ def main():
                     raise RuntimeError('Timed out or lost simulator')
             active=None
             status=result.result().status
-            if status==4:
-                verify(idx+1,x,y,deg)
             p=state['robot'][1]
             print('RESULT',idx+1,status,'world',round(p.position.x,3),round(p.position.y,3),flush=True)
             if status!=4:

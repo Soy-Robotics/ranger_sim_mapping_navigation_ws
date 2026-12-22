@@ -38,11 +38,14 @@ private:
     }
     auto out=in; out.header.frame_id=frame_;
     uint32_t next=in.point_step;
-    const bool ai=!has_field(in,"intensity"), ar=!has_field(in,"ring"), at=!has_field(in,"t");
+    const bool ai=!has_field(in,"intensity"), at=!has_field(in,"t");
+    // FAST-LIO's Ouster point type uses uint8_t. Gazebo may supply a wider ring.
+    out.fields.erase(std::remove_if(out.fields.begin(), out.fields.end(),
+      [](const auto & field) {return field.name == "ring";}), out.fields.end());
     next=(next+3u)&~3u; const uint32_t io=next;
     if (ai) {out.fields.push_back(field("intensity",io,sensor_msgs::msg::PointField::FLOAT32));next+=4;}
     next=(next+1u)&~1u; const uint32_t ro=next;
-    if (ar) {out.fields.push_back(field("ring",ro,sensor_msgs::msg::PointField::UINT16));next+=2;}
+    out.fields.push_back(field("ring",ro,sensor_msgs::msg::PointField::UINT8)); ++next;
     next=(next+3u)&~3u; const uint32_t to=next;
     if (at) {out.fields.push_back(field("t",to,sensor_msgs::msg::PointField::UINT32));next+=4;}
     next=(next+1u)&~1u; const uint32_t reflectivity_offset=next;
@@ -80,10 +83,10 @@ private:
         }
       }
       if(ai){float intensity=0;std::memcpy(out.data.data()+dst+io,&intensity,4);}
-      if(ar){uint16_t ring=static_cast<uint16_t>(row);std::memcpy(out.data.data()+dst+ro,&ring,2);}
+      out.data[dst+ro] = static_cast<uint8_t>(row);
       if(at){uint32_t t=static_cast<uint32_t>((static_cast<double>(col)/in.width)*scan_period_*1e9);
         std::memcpy(out.data.data()+dst+to,&t,4);}
-      if(aref){float source_intensity=0; std::memcpy(&source_intensity,in.data.data()+src+intensity_input_offset,4);
+      if(aref){float source_intensity=0; if (!ai) std::memcpy(&source_intensity,in.data.data()+src+intensity_input_offset,4);
         uint16_t reflectivity=static_cast<uint16_t>(std::clamp(source_intensity,0.0f,65535.0f));
         std::memcpy(out.data.data()+dst+reflectivity_offset,&reflectivity,2);}
       if(aa){uint16_t ambient=0;std::memcpy(out.data.data()+dst+ambient_offset,&ambient,2);}

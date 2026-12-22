@@ -17,8 +17,6 @@
 !/maps/ring_demo_1346_2d/
 !/maps/ring_demo_1346_2d/ring_demo_1346.pgm
 !/maps/ring_demo_1346_2d/ring_demo_1346.yaml
-/src/FAST_LIO/Log/
-/src/FAST_LIO/PCD/
 .vscode/
 .idea/
 .DS_Store

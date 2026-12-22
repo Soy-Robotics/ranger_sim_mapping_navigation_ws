@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
 project(fast_lio)
-file(MAKE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/Log" "${CMAKE_CURRENT_SOURCE_DIR}/PCD")
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
@@ -60,11 +59,7 @@ find_package(std_srvs REQUIRED)
 find_package(visualization_msgs REQUIRED)
 find_package(pcl_ros REQUIRED)
 find_package(pcl_conversions REQUIRED)
-option(FASTLIO_WITH_LIVOX "Build optional Livox CustomMsg support" OFF)
-if(FASTLIO_WITH_LIVOX)
-  find_package(livox_ros_driver2 REQUIRED)
-  add_compile_definitions(FASTLIO_WITH_LIVOX)
-endif()
+find_package(livox_ros_driver2 REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
 set(dependencies
@@ -78,11 +73,8 @@ set(dependencies
   visualization_msgs
   pcl_ros
   pcl_conversions
+  livox_ros_driver2
 )
-
-if(FASTLIO_WITH_LIVOX)
-  list(APPEND dependencies livox_ros_driver2)
-endif()
 
 # Thirdparty libraries
 find_package(Eigen3 REQUIRED)

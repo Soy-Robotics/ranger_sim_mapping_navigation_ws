@@ -1,6 +1,6 @@
-# Ranger Mini 3.0 上装组合模型
+# 索亚上装导航套件模型
 
-将本目录解压到 ROS 2 Humble 工作空间的 `src/`，然后在工作空间根目录运行：
+URDF 和 Xacro 位于仓库根目录，请保留完整仓库。在根目录运行以下命令单独查看模型。
 
 ```bash
 source /opt/ros/humble/setup.bash

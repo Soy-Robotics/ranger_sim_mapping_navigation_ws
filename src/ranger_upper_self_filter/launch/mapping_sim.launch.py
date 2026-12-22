@@ -1,6 +1,6 @@
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
-from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.actions import DeclareLaunchArgument
+from launch_ros.parameter_descriptions import ParameterValue
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
@@ -8,12 +8,7 @@ from pathlib import Path
 
 
 def generate_launch_description():
-    fast_lio_share = Path(get_package_share_directory('fast_lio'))
-    fast_lio_launch = fast_lio_share / 'launch' / 'mapping.launch.py'
-    rviz = LaunchConfiguration('rviz')
-    save_file = LaunchConfiguration('save_file')
-    save_dir = LaunchConfiguration('save_dir')
-    map_file = LaunchConfiguration('map_file')
+    share = Path(get_package_share_directory('ranger_upper_self_filter'))
     use_sim_time = {'use_sim_time': True}
     fields = Node(
         package='ranger_upper_self_filter',
@@ -37,22 +32,15 @@ def generate_launch_description():
             'frame_id': 'os_lidar',
         }],
         output='screen')
-    mapping = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(str(fast_lio_launch)),
-        launch_arguments={
-            'config_path': str(fast_lio_share / 'config'),
-            'config_file': 'os1_128_filtered.yaml',
-            'use_sim_time': 'true',
-            'rviz': rviz,
-            'save_file': save_file,
-            'save_dir': save_dir,
-            'map_file': map_file,
-        }.items())
+    mapping = Node(
+        package='fast_lio',
+        executable='fastlio_mapping',
+        parameters=[str(share / 'config/os1_128_filtered.yaml'), use_sim_time, {
+            'map_file_path': ParameterValue(LaunchConfiguration('map_file'), value_type=str),
+        }],
+        output='screen')
     return LaunchDescription([
-        DeclareLaunchArgument('rviz', default_value='true'),
-        DeclareLaunchArgument('save_file', default_value=''),
-        DeclareLaunchArgument('save_dir', default_value=''),
-        DeclareLaunchArgument('map_file', default_value=''),
+        DeclareLaunchArgument('map_file', description='Absolute PCD path for /map_save'),
         fields,
         filter_node,
         mapping,

@@ -17,8 +17,6 @@
   <exec_depend>ros_gz_sim</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
-  <exec_depend>ranger_ros2</exec_depend>
-  <exec_depend>ranger_dwb_plugins</exec_depend>
   <exec_depend>ranger_mapping_test_scene</exec_depend>
   <exec_depend>ranger_upper_self_filter</exec_depend>
   <exec_depend>fast_lio</exec_depend>
@@ -32,7 +30,6 @@
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>ranger_sim_support</exec_depend>
   <exec_depend>visualization_msgs</exec_depend>
-  <exec_depend>diagnostic_msgs</exec_depend>
   <exec_depend>nav2_msgs</exec_depend>
   <exec_depend>python3-pil</exec_depend>
   <exec_depend>rosgraph_msgs</exec_depend>

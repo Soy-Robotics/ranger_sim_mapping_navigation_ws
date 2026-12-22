@@ -1,7 +1,6 @@
 """Isolated Gazebo demo. Convert a new PCD on first navigation by name."""
 import argparse
 import os
-from .speed import PROFILES
 from .maps import DEFAULT_MAP, checked_map, named_map, convert
 
 
@@ -13,15 +12,11 @@ def main():
                    default='loop_corridor')
     p.add_argument('--headless', action='store_true', help='hide Gazebo GUI')
     p.add_argument('--no-rviz', action='store_true')
-    p.add_argument('--speed', choices=PROFILES, default='default',
-                   help='simulation navigation speed cap in m/s')
     args = p.parse_args()
-    if args.mode != 'nav' and args.speed != 'default':
-        p.error('--speed is only available in nav mode')
     os.environ.update(ROS_LOCALHOST_ONLY='1', ROS_DOMAIN_ID='100',
                       RANGER_SIM_ROS_DOMAIN_ID='100')
     cmd = ['ros2', 'launch', 'ranger_gazebo', 'demo.launch.py',
-           'mode:=' + args.mode, 'speed:=' + args.speed, 'scene:=' + args.scene,
+           'mode:=' + args.mode, 'scene:=' + args.scene,
            'headless:=' + str(args.headless).lower(),
            'show_rviz:=' + str(not args.no_rviz).lower()]
     if args.mode == 'nav' and not args.name:

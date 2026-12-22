@@ -102,7 +102,6 @@ def generate_launch_description():
         executable='motion_control_node',
         name='motion_control_node',
         parameters=[{'use_sim_time': True}],
-        remappings=[('/cmd_vel', '/ranger/guarded_cmd_vel')],
         output='screen',
     )
 

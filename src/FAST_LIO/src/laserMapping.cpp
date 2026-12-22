@@ -59,11 +59,7 @@
 #include <tf2_ros/transform_broadcaster.h>
 #include <geometry_msgs/msg/transform_stamped.hpp>
 #include <geometry_msgs/msg/vector3.hpp>
-#include <stdexcept>
-#include <filesystem>
-#ifdef FASTLIO_WITH_LIVOX
 #include <livox_ros_driver2/msg/custom_msg.hpp>
-#endif
 #include "preprocess.h"
 #include <ikd-Tree/ikd_Tree.h>
 
@@ -90,10 +86,6 @@ condition_variable sig_buffer;
 
 string root_dir = ROOT_DIR;
 string map_file_path, lid_topic, imu_topic;
-// 地图/PCD 保存位置：pcd_save.save_dir + pcd_save.file_name 解析后的结果
-string pcd_save_dir = string(ROOT_DIR) + "PCD";
-string pcd_save_name = "scans.pcd";
-string pcd_save_full_path = string(ROOT_DIR) + "PCD/scans.pcd";
 
 double res_mean_last = 0.05, total_residual = 0.0;
 double last_timestamp_lidar = 0, last_timestamp_imu = -1.0;
@@ -316,7 +308,6 @@ void standard_pcl_cbk(const sensor_msgs::msg::PointCloud2::UniquePtr msg)
 
 double timediff_lidar_wrt_imu = 0.0;
 bool   timediff_set_flg = false;
-#ifdef FASTLIO_WITH_LIVOX
 void livox_pcl_cbk(const livox_ros_driver2::msg::CustomMsg::UniquePtr msg) 
 {
     mtx_buffer.lock();
@@ -355,8 +346,6 @@ void livox_pcl_cbk(const livox_ros_driver2::msg::CustomMsg::UniquePtr msg)
     mtx_buffer.unlock();
     sig_buffer.notify_all();
 }
-
-#endif
 
 void imu_cbk(const sensor_msgs::msg::Imu::UniquePtr msg_in)
 {
@@ -524,6 +513,7 @@ void publish_frame_world(rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::Share
     /**************** save map ****************/
     /* 1. make sure you have enough memories
     /* 2. noted that pcd save will influence the real-time performences **/
+    /*
     if (pcd_save_en)
     {
         int size = feats_undistort->points.size();
@@ -542,15 +532,15 @@ void publish_frame_world(rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::Share
         if (pcl_wait_save->size() > 0 && pcd_save_interval > 0  && scan_wait_num >= pcd_save_interval)
         {
             pcd_index ++;
-            string all_points_dir((std::filesystem::path(pcd_save_dir) /
-                (std::filesystem::path(pcd_save_name).stem().string() + "_" + to_string(pcd_index) + ".pcd")).string());
+            string all_points_dir(string(string(ROOT_DIR) + "PCD/scans_") + to_string(pcd_index) + string(".pcd"));
             pcl::PCDWriter pcd_writer;
-            cout << "current scan saved to " << all_points_dir << endl;
+            cout << "current scan saved to /PCD/" << all_points_dir << endl;
             pcd_writer.writeBinary(all_points_dir, *pcl_wait_save);
             pcl_wait_save->clear();
             scan_wait_num = 0;
         }
     }
+    */
 }
 
 void publish_frame_body(rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pubLaserCloudFull_body)
@@ -619,17 +609,7 @@ void publish_map(rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pub
 void save_to_pcd()
 {
     pcl::PCDWriter pcd_writer;
-    std::error_code ec;
-    std::filesystem::create_directories(std::filesystem::path(map_file_path).parent_path(), ec);
-    if (pcl_wait_save->size() > 0)
-    {
-        pcd_writer.writeBinary(map_file_path, *pcl_wait_save);
-    }
-    else
-    {
-        pcd_writer.writeBinary(map_file_path, *pcl_wait_pub);
-    }
-    cout << "Map saved to " << map_file_path << endl;
+    pcd_writer.writeBinary(map_file_path, *pcl_wait_pub);
 }
 
 template<typename T>
@@ -851,8 +831,6 @@ public:
         this->declare_parameter<bool>("mapping.extrinsic_est_en", true);
         this->declare_parameter<bool>("pcd_save.pcd_save_en", false);
         this->declare_parameter<int>("pcd_save.interval", -1);
-        this->declare_parameter<string>("pcd_save.save_dir", "");
-        this->declare_parameter<string>("pcd_save.file_name", "scans.pcd");
         this->declare_parameter<vector<double>>("mapping.extrinsic_T", vector<double>());
         this->declare_parameter<vector<double>>("mapping.extrinsic_R", vector<double>());
 
@@ -889,52 +867,6 @@ public:
         this->get_parameter_or<bool>("mapping.extrinsic_est_en", extrinsic_est_en, true);
         this->get_parameter_or<bool>("pcd_save.pcd_save_en", pcd_save_en, false);
         this->get_parameter_or<int>("pcd_save.interval", pcd_save_interval, -1);
-        {
-            namespace fs = std::filesystem;
-            string save_dir_param, save_name_param;
-            this->get_parameter_or<string>("pcd_save.save_dir", save_dir_param, "");
-            this->get_parameter_or<string>("pcd_save.file_name", save_name_param, "scans.pcd");
-            if (save_name_param.empty()) save_name_param = "scans.pcd";
-            fs::path name_path(save_name_param);
-            fs::path full_path;
-            if (name_path.is_absolute())
-            {
-                // file_name 直接给了绝对路径：目录和文件名都以它为准
-                full_path = name_path.lexically_normal();
-                pcd_save_dir = full_path.parent_path().string();
-                pcd_save_name = full_path.filename().string();
-            }
-            else
-            {
-                fs::path dir_path = save_dir_param.empty() ? (fs::path(ROOT_DIR) / "PCD") : fs::path(save_dir_param);
-                if (dir_path.is_relative()) dir_path = fs::absolute(dir_path);
-                dir_path = dir_path.lexically_normal();
-                pcd_save_dir = dir_path.string();
-                pcd_save_name = name_path.filename().string();
-                full_path = dir_path / pcd_save_name;
-            }
-            pcd_save_full_path = full_path.string();
-            std::error_code ec;
-            fs::create_directories(fs::path(pcd_save_dir), ec);
-            if (ec)
-            {
-                RCLCPP_WARN(this->get_logger(), "Cannot create pcd save dir '%s': %s", pcd_save_dir.c_str(), ec.message().c_str());
-            }
-            if (map_file_path.empty())
-            {
-                map_file_path = pcd_save_full_path;
-            }
-            else
-            {
-                fs::path mp(map_file_path);
-                if (mp.is_relative()) mp = fs::absolute(mp);
-                map_file_path = mp.lexically_normal().string();
-                fs::create_directories(fs::path(map_file_path).parent_path(), ec);
-            }
-            RCLCPP_INFO(this->get_logger(), "PCD save dir: %s, file_name: %s, full path: %s",
-                        pcd_save_dir.c_str(), pcd_save_name.c_str(), pcd_save_full_path.c_str());
-            RCLCPP_INFO(this->get_logger(), "map_save service target: %s", map_file_path.c_str());
-        }
         this->get_parameter_or<vector<double>>("mapping.extrinsic_T", extrinT, vector<double>());
         this->get_parameter_or<vector<double>>("mapping.extrinsic_R", extrinR, vector<double>());
 
@@ -988,17 +920,13 @@ public:
         /*** ROS subscribe initialization ***/
         if (p_pre->lidar_type == AVIA)
         {
-#ifdef FASTLIO_WITH_LIVOX
             sub_pcl_livox_ = this->create_subscription<livox_ros_driver2::msg::CustomMsg>(lid_topic, 20, livox_pcl_cbk);
-#else
-            throw std::runtime_error("This Ouster build has Livox support disabled");
-#endif
         }
         else
         {
             sub_pcl_pc_ = this->create_subscription<sensor_msgs::msg::PointCloud2>(lid_topic, rclcpp::SensorDataQoS(), standard_pcl_cbk);
         }
-        sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(imu_topic, rclcpp::SensorDataQoS().keep_last(200), imu_cbk);
+        sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(imu_topic, 10, imu_cbk);
         pubLaserCloudFull_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_registered", 20);
         pubLaserCloudFull_body_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_registered_body", 20);
         pubLaserCloudEffect_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_effected", 20);
@@ -1187,7 +1115,6 @@ private:
     void map_save_callback(std_srvs::srv::Trigger::Request::ConstSharedPtr req, std_srvs::srv::Trigger::Response::SharedPtr res)
     {
         RCLCPP_INFO(this->get_logger(), "Saving map to %s...", map_file_path.c_str());
-        RCLCPP_INFO(this->get_logger(), "Accumulated map points: %zu", pcl_wait_save->size());
         if (pcd_save_en)
         {
             save_to_pcd();
@@ -1210,9 +1137,7 @@ private:
     rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr pubPath_;
     rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr sub_imu_;
     rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr sub_pcl_pc_;
-#ifdef FASTLIO_WITH_LIVOX
     rclcpp::Subscription<livox_ros_driver2::msg::CustomMsg>::SharedPtr sub_pcl_livox_;
-#endif
 
     std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
     rclcpp::TimerBase::SharedPtr timer_;
@@ -1244,11 +1169,10 @@ int main(int argc, char** argv)
     /* 2. pcd save will largely influence the real-time performences **/
     if (pcl_wait_save->size() > 0 && pcd_save_en)
     {
-        string all_points_dir = pcd_save_full_path;
-        std::error_code ec;
-        std::filesystem::create_directories(std::filesystem::path(all_points_dir).parent_path(), ec);
+        string file_name = string("scans.pcd");
+        string all_points_dir(string(string(ROOT_DIR) + "PCD/") + file_name);
         pcl::PCDWriter pcd_writer;
-        cout << "current scan saved to " << all_points_dir << endl;
+        cout << "current scan saved to /PCD/" << file_name<<endl;
         pcd_writer.writeBinary(all_points_dir, *pcl_wait_save);
     }
 

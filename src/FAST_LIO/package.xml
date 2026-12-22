@@ -27,18 +27,11 @@
   <depend>tf2</depend>
   <depend>pcl_ros</depend>
   <depend>pcl_conversions</depend>
+  <depend>livox_ros_driver2</depend>
 
   <exec_depend>rosidl_default_runtime</exec_depend>
   <member_of_group>rosidl_interface_packages</member_of_group>
 
-  <depend>std_srvs</depend>
-  <depend>rclcpp_components</depend>
-  <depend>visualization_msgs</depend>
-  <depend>eigen</depend>
-  <depend>libpcl-all-dev</depend>
-  <build_depend>python3-dev</build_depend>
-  <exec_depend>launch_ros</exec_depend>
-  <exec_depend>rviz2</exec_depend>
   <export>
     <build_type>ament_cmake</build_type>
   </export>

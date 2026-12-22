@@ -21,7 +21,15 @@ def main():
     for name in ("loop_corridor", "mapping_test", "high_speed_corridor"):
         world = ET.parse(SCENES / (name + ".sdf")).find("world")
         check(world is not None, name)
-    model = ET.parse(MODEL / "urdf/ranger_mini_v3_upper.urdf")
+    model = ET.parse(ROOT / "ranger_mini_v3_upper.urdf")
+    ET.parse(ROOT / "ranger_mini_v3_upper.urdf.xacro")
+    config = ROOT / "src/ranger_upper_self_filter/config/os1_128_filtered.yaml"
+    params = yaml.safe_load(config.read_text())["/**"]["ros__parameters"]
+    check(params["publish"]["map_en"] and params["pcd_save"]["pcd_save_en"],
+          "FAST-LIO requires both map accumulation and PCD saving for /map_save")
+    check(params["preprocess"]["scan_line"] == 128, "Expected OS1-128 scan rows")
+    check(params["common"]["lid_topic"] == "/ouster/points_filtered" and
+          params["common"]["imu_topic"] == "/ouster/imu", "Unexpected FAST-LIO inputs")
     links = {link.attrib["name"] for link in model.findall("link")}
     check({"base_footprint", "base_link", "os_lidar", "os_imu"} <= links,
           "Missing robot frames")

@@ -45,7 +45,7 @@ class MotionControlNode(Node):
     ANGULAR_ACCEL = 0.8
     STEERING_RATE = 1.2
     WHEEL_ACCEL = 4.0
-    BRAKE_ACCEL = 2.5  # longitudinal deceleration in nav2_real.yaml
+    BRAKE_ACCEL = 2.5
     STEERING_TOLERANCE = 0.04
 
     def __init__(self):
