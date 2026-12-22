@@ -87,6 +87,6 @@ ros2 run ranger_gazebo ring_tour --initialize --end 8
 
 ## 模型与源码
 
-根目录提供 [URDF](ranger_mini_v3_upper.urdf) 和 [Xacro](ranger_mini_v3_upper.urdf.xacro)。[网格文件](src/ranger_mini_v3_upper_description/meshes) 通过 ROS 包引用。退出仿真后，可运行 `ros2 launch ranger_mini_v3_upper_description display.launch.py` 查看模型。
+根目录的 [URDF 文件夹](URDF/) 中有 [URDF 模型](URDF/ranger_mini_v3_upper.urdf) 和 [Xacro 源文件](URDF/ranger_mini_v3_upper.urdf.xacro)。[网格文件](src/ranger_mini_v3_upper_description/meshes) 通过 ROS 包引用。退出仿真后，可运行 `ros2 launch ranger_mini_v3_upper_description display.launch.py` 查看模型。
 
 建图使用 [FAST-LIO 官方 ROS2 源码](src/FAST_LIO)，[雷达和 IMU 参数](src/ranger_upper_self_filter/config/os1_128_filtered.yaml) 单独存放。导航使用 Nav2 Humble 自带的 DWB 控制器和行为树，[仿真启动文件](src/ranger_gazebo/launch/nav2_sim.launch.py) 适配车体半径和定位扫描话题。详见[组件来源](THIRD_PARTY_NOTICES.md)。

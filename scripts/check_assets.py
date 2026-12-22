@@ -21,8 +21,8 @@ def main():
     for name in ("loop_corridor", "mapping_test", "high_speed_corridor"):
         world = ET.parse(SCENES / (name + ".sdf")).find("world")
         check(world is not None, name)
-    model = ET.parse(ROOT / "ranger_mini_v3_upper.urdf")
-    ET.parse(ROOT / "ranger_mini_v3_upper.urdf.xacro")
+    model = ET.parse(ROOT / "URDF/ranger_mini_v3_upper.urdf")
+    ET.parse(ROOT / "URDF/ranger_mini_v3_upper.urdf.xacro")
     config = ROOT / "src/ranger_upper_self_filter/config/os1_128_filtered.yaml"
     params = yaml.safe_load(config.read_text())["/**"]["ros__parameters"]
     check(params["publish"]["map_en"] and params["pcd_save"]["pcd_save_en"],

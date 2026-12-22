@@ -1,6 +1,6 @@
 # 索亚上装导航套件模型
 
-URDF 和 Xacro 位于仓库根目录，请保留完整仓库。在根目录运行以下命令单独查看模型。
+URDF 和 Xacro 位于仓库根目录的 [URDF 文件夹](../../URDF/) 中，请保留完整仓库。在根目录运行以下命令单独查看模型。
 
 ```bash
 source /opt/ros/humble/setup.bash
