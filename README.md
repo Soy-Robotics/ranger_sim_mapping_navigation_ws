@@ -10,6 +10,21 @@
 
 **本仓库仅用于仿真。** 在 Gazebo 中运行 Ranger Mini V3，用 FAST-LIO 建图，再用 Nav2 定位和导航。四款雷达均有对应的模型、仿真插件和示例地图，无需连接实车、雷达或 RTK。想先看效果，完成第 1 步后直接按第 2 步导航。
 
+## URDF 模型位置
+
+所有 URDF 和 Xacro 文件都在仓库根目录下的 [`soyai_description/urdf/`](soyai_description/urdf/) 文件夹。按本文默认路径下载后，工控机上的完整路径为 `/home/nvidia/navigation_sim_ws/soyai_description/urdf/`。
+
+整车仿真从 [`soyai.urdf.xacro`](soyai_description/urdf/soyai.urdf.xacro) 加载模型。查看固定配置时，直接打开下表中的 `.urdf` 文件。
+
+| 雷达配置 | 整车模型（底盘、上装和雷达） | 单雷达模型 |
+|---|---|---|
+| Ouster OS1-128 Rev6（默认） | [`soyai.urdf`](soyai_description/urdf/soyai.urdf) | [`os1.urdf`](soyai_description/urdf/os1.urdf) |
+| Ouster OS1-128 Rev8 | [`soyai_rev8.urdf`](soyai_description/urdf/soyai_rev8.urdf) | [`os1_rev8.urdf`](soyai_description/urdf/os1_rev8.urdf) |
+| Livox Mid-360 | [`soyai_mid360.urdf`](soyai_description/urdf/soyai_mid360.urdf) | [`mid360.urdf`](soyai_description/urdf/mid360.urdf) |
+| RoboSense Fairy96 | [`soyai_fairy.urdf`](soyai_description/urdf/soyai_fairy.urdf) | [`fairy.urdf`](soyai_description/urdf/fairy.urdf) |
+
+另可查看[仅底盘](soyai_description/urdf/ranger_mini_v3.urdf)和[底盘加无雷达上装](soyai_description/urdf/soyai_no_lidar.urdf)。模型引用的三维网格位于 [`soyai_description/meshes/`](soyai_description/meshes/)。
+
 ## 1. 下载与编译
 
 使用 Ubuntu 22.04、[ROS 2 Humble Desktop](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html) 和 [Gazebo Fortress](https://gazebosim.org/docs/fortress/install_ubuntu/)。在新的 Bash 终端执行以下命令。如果已有同名工作空间，请换一个空目录，并相应调整后续路径。
