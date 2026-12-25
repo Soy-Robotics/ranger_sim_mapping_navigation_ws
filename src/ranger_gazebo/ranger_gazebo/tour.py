@@ -16,7 +16,7 @@ from std_msgs.msg import String
 from std_srvs.srv import Trigger
 from ranger_gazebo.maps import require_sim
 
-# New maps start at the OS1 IMU with yaw near zero.
+# New maps start at the selected IMU with yaw near zero.
 STOPS = [(2.,.12,0.), (6.,.64,0.), (10.,1.2,0.), (17.8,1.2,0.),
          (25.1,1.2,90.), (25.1,19.6,180.), (1.1,19.6,-90.), (1.1,.25,0.)]
 
@@ -26,6 +26,8 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--start',type=int,default=1)
     parser.add_argument('--end',type=int,default=4)
+    parser.add_argument('--map-lidar',choices=['ouster','ouster_rev8','mid360','fairy'],default='ouster',
+                        help='Sensor used to build the map (origin is the initial IMU)')
     parser.add_argument('--initialize',action='store_true')
     args=parser.parse_args()
     if not 1<=args.start<=args.end<=len(STOPS):
@@ -72,9 +74,13 @@ def main():
             m=PoseWithCovarianceStamped()
             m.header.frame_id='map'
             m.header.stamp=n.get_clock().now().to_msg()
-            m.pose.pose.position.x=-.209953
-            m.pose.pose.position.y=.011775
-            m.pose.pose.orientation.w=1.
+            x0,y0,yaw0 = {'mid360': (-.21788,-.02329,0.), 'ouster': (-.209953,.011775,0.),
+                          'ouster_rev8': (-.18988,0.,0.),
+                          'fairy': (-.22043,-.01022,.010897)}[args.map_lidar]
+            m.pose.pose.position.x=x0
+            m.pose.pose.position.y=y0
+            m.pose.pose.orientation.w=math.cos(yaw0/2)
+            m.pose.pose.orientation.z=math.sin(yaw0/2)
             m.pose.covariance[0]=m.pose.covariance[7]=.0025
             m.pose.covariance[35]=.0009
             # RViz and the trace can match before AMCL. Check discovery
@@ -125,10 +131,14 @@ def main():
                 raise RuntimeError('Goal not acknowledged; check Nav2 status')
             active=f.result()
             result=active.get_result_async()
-            deadline=time.monotonic()+300.
+            # Slow headless hosts can take >300 wall seconds on the 24 m leg.
+            # Keep the motion budget in simulation time and bound stalled clocks.
+            deadline=n.get_clock().now().nanoseconds + 300_000_000_000
+            wall_limit=time.monotonic()+900.
             while not result.done():
                 rclpy.spin_once(n,timeout_sec=.1)
-                if time.monotonic()>deadline or not sim():
+                if (n.get_clock().now().nanoseconds>deadline or
+                        time.monotonic()>wall_limit or not sim()):
                     raise RuntimeError('Timed out or lost simulator')
             active=None
             status=result.result().status

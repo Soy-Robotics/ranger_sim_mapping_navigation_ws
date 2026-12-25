@@ -3,6 +3,7 @@ import os
 from std_msgs.msg import String
 from sensor_msgs.msg import JointState
 import rclpy
+from ranger_gazebo.node_lifetime import init_sim_node
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped, TransformStamped, PoseWithCovarianceStamped
 from std_srvs.srv import Empty
@@ -89,12 +90,6 @@ class PoseOdometry(Node):
 def main():
     if os.getenv('ROS_DOMAIN_ID') != '100' or os.getenv('ROS_LOCALHOST_ONLY') != '1':
         raise RuntimeError('Sim odometry requires local domain 100')
-    rclpy.init()
+    spin = init_sim_node()
     node = PoseOdometry()
-    try:
-        rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    spin(node)

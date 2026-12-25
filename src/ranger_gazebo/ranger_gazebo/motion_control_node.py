@@ -20,6 +20,7 @@ import os
 import tempfile
 
 import rclpy
+from ranger_gazebo.node_lifetime import init_sim_node
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from sensor_msgs.msg import JointState
@@ -229,15 +230,9 @@ class MotionControlNode(Node):
 
 
 def main(args=None):
-    rclpy.init(args=args)
+    spin = init_sim_node(args=args)
     node = MotionControlNode()
-    try:
-        rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    spin(node)
 
 
 if __name__ == '__main__':

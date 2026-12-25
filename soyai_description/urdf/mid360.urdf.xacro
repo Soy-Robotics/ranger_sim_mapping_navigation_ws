@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<robot name="livox_mid360" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="livox_mid360.xacro"/>
+  <xacro:arg name="topic" default="/livox"/>
+  <xacro:arg name="max_range" default="40.0"/>
+  <xacro:arg name="sensors" default="true"/>
+  <xacro:arg name="static" default="true"/>
+  <xacro:livox_mid360 parent="" topic="$(arg topic)" max_range="$(arg max_range)" sensors="$(arg sensors)"/>
+  <gazebo><static>$(arg static)</static></gazebo>
+</robot>

@@ -9,7 +9,7 @@ export IGN_GAZEBO_PHYSICS_ENGINE_PATH=/usr/lib/$(gcc -print-multiarch)/ign-physi
 export IGN_RENDERING_PLUGIN_PATH="$plugin_dir"
 export IGN_PARTITION="${IGN_PARTITION:-ranger_mapping_scene}"
 if [[ "${RANGER_SIM_HEADLESS:-false}" == "true" ]]; then
-    exec ign gazebo -s -r -v 3 --physics-engine libignition-physics5-dartsim-plugin.so.5 "$scene"
+    exec ign gazebo --headless-rendering -s -r -v 3 --physics-engine libignition-physics5-dartsim-plugin.so.5 "$scene"
 fi
 gui_config="$share/config/gui.config"
 if [[ "${RANGER_SCENE:-loop_corridor}" == "high_speed_corridor" ]]; then

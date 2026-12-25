@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<robot name="robosense_fairy" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="robosense_fairy.xacro"/>
+  <xacro:robosense_fairy parent=""/>
+  <gazebo><static>true</static></gazebo>
+</robot>

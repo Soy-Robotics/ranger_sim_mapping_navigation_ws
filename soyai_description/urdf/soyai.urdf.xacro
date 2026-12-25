@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="ranger_mini_v3_upper">
+  <xacro:include filename="common_properties.xacro"/>
+  <xacro:include filename="ranger_mini_v3.xacro"/>
+  <xacro:if value="$(arg upper)">
+    <xacro:include filename="upper_no_lidar.xacro"/>
+    <xacro:if value="${selected_lidar == 'ouster'}">
+      <xacro:include filename="ouster_os1.xacro"/>
+      <xacro:ouster_os1 soy_mask="${'$(arg lidar_xyz)' == '0.20688 0 0.3117079' and '$(arg lidar_rpy)' == '0 0 0'}" parent="upper_assembly_link" xyz="$(arg lidar_xyz)"
+                        rpy="$(arg lidar_rpy)" sensors="$(arg sensors)"/>
+    </xacro:if>
+    <xacro:if value="${selected_lidar == 'ouster_rev8'}">
+      <xacro:include filename="ouster_os1_rev8.xacro"/>
+      <xacro:ouster_os1_rev8 soy_mask="${'$(arg lidar_xyz)' == '0.20688 0 0.3117079' and '$(arg lidar_rpy)' == '0 0 0'}" parent="upper_assembly_link" xyz="$(arg lidar_xyz)"
+                        rpy="$(arg lidar_rpy)" sensors="$(arg sensors)"/>
+    </xacro:if>
+    <xacro:if value="${selected_lidar == 'mid360'}">
+      <xacro:include filename="livox_mid360.xacro"/>
+      <xacro:livox_mid360 parent="upper_assembly_link" xyz="$(arg lidar_xyz)"
+                          rpy="$(arg lidar_rpy)" sensors="$(arg sensors)"/>
+    </xacro:if>
+    <xacro:if value="${selected_lidar == 'fairy'}">
+      <xacro:include filename="robosense_fairy.xacro"/>
+      <xacro:robosense_fairy parent="upper_assembly_link" xyz="$(arg lidar_xyz)"
+                             rpy="$(arg lidar_rpy)" sensors="$(arg sensors)"/>
+    </xacro:if>
+  </xacro:if>
+</robot>

@@ -15,6 +15,8 @@
   <exec_depend>rclpy</exec_depend>
   <depend>sensor_msgs</depend>
   <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>ouster_os1_sim</exec_depend>
+  <exec_depend>robosense_fairy_sim</exec_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>
 

@@ -1,0 +1,101 @@
+<?xml version="1.0" ?>
+<robot name="ouster_os1_rev8">
+  <link name="os_base_link">
+    <inertial>
+      <origin xyz="0 0 0.031758"/>
+      <mass value="0.58"/>
+      <inertia ixx="0.000443" ixy="0" ixz="0" iyy="0.000443" iyz="0" izz="0.000461"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="package://soyai_description/meshes/ouster_os1_rev8.stl"/>
+      </geometry>
+      <material name="os_black">
+        <color rgba="0.12 0.12 0.13 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.037675"/>
+      <geometry>
+        <cylinder length="0.07535" radius="0.0435"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="os_lidar"/>
+  <joint name="os_lidar_mount" type="fixed">
+    <parent link="os_base_link"/>
+    <child link="os_lidar"/>
+    <origin rpy="0 0 3.141592653589793" xyz="0 0 0.038195"/>
+  </joint>
+  <link name="os_imu"/>
+  <joint name="os_imu_mount" type="fixed">
+    <parent link="os_lidar"/>
+    <child link="os_imu"/>
+    <origin rpy="0 0 3.141592653589793" xyz="0.017 0 -0.03055"/>
+  </joint>
+  <gazebo>
+    <plugin filename="libouster_os1_rev8_system.so" name="soyai::OS1Rev8">
+      <body_name>os_base_link</body_name>
+      <scan_pose>0 0 0.038195 0 0 3.141592653589793</scan_pose>
+      <frame_id>os_lidar</frame_id>
+      <imu_frame>os_imu</imu_frame>
+      <topic>/ouster</topic>
+      <soy_mask>False</soy_mask>
+    </plugin>
+  </gazebo>
+  <gazebo reference="os_base_link">
+    <sensor name="os_inertial" type="imu">
+      <pose>-0.017 0 0.007645 0 0 0</pose>
+      <topic>/ouster/imu</topic>
+      <gz_frame_id>os_imu</gz_frame_id>
+      <update_rate>1000</update_rate>
+      <imu>
+        <angular_velocity>
+          <x>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.002</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.002</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.002</stddev>
+            </noise>
+          </z>
+        </linear_acceleration>
+      </imu>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+    </sensor>
+  </gazebo>
+  <gazebo>
+    <static>true</static>
+  </gazebo>
+</robot>

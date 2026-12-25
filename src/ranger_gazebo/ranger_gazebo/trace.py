@@ -1,6 +1,7 @@
 """RViz overlay for the simulation. Only actual observations are drawn."""
 import math
 import rclpy
+from ranger_gazebo.node_lifetime import init_sim_node
 from geometry_msgs.msg import PoseWithCovarianceStamped, Point
 from nav_msgs.msg import Path
 from rclpy.qos import qos_profile_sensor_data
@@ -10,7 +11,7 @@ from ranger_gazebo.maps import require_sim
 
 def main():
     require_sim()
-    rclpy.init()
+    spin = init_sim_node()
     node = rclpy.create_node('ranger_sim_trace')
     pub = node.create_publisher(MarkerArray, '/sim/tour_markers', 2)
     trail = []
@@ -60,13 +61,7 @@ def main():
     node.create_subscription(PoseWithCovarianceStamped,'/amcl_pose',track,qos_profile_sensor_data)
     node.create_subscription(Path,'/plan',plan,qos_profile_sensor_data)
     node.create_timer(.3,paint)
-    try:
-        rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        node.destroy_node()
-        rclpy.try_shutdown()
+    spin(node)
 
 
 if __name__=='__main__':

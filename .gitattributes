@@ -6,3 +6,8 @@
 *.gz binary
 *.xyz binary
 src/FAST_LIO/include/IKFoM_toolkit/mtk/types/S2.hpp -text
+*.pcd binary
+src/livox_mid360_sim/scan_mode/mid360.csv -text
+*.stp binary
+src/ouster_os1_sim/config/rev8_body.csv -text whitespace=cr-at-eol
+soyai_description/preview/soyai_3d.html -text whitespace=cr-at-eol

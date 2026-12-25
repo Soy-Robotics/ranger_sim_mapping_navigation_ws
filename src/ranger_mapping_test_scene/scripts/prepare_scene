@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+from copy import deepcopy
 from pathlib import Path
 import os
 import sys
@@ -7,44 +8,24 @@ import tempfile
 import xml.etree.ElementTree as E
 from ament_index_python.packages import get_package_share_directory
 
-package = 'ranger_mini_v3_upper_description'
+package = 'soyai_description'
 share = Path(get_package_share_directory(package))
 scene = Path(get_package_share_directory('ranger_mapping_test_scene'))
-xacro_file = share / 'urdf/ranger_mini_v3_upper.urdf.xacro'
-robot_xml = subprocess.check_output(['xacro', str(xacro_file)])
+xacro_file = share / 'urdf/soyai.urdf.xacro'
+lidar = os.getenv('RANGER_LIDAR', 'ouster')
+if lidar not in ('ouster', 'ouster_rev8', 'mid360', 'fairy', 'none'):
+    raise ValueError(lidar)
+robot_xml = subprocess.check_output(['xacro', str(xacro_file), 'lidar:=' + lidar])
 robot = E.ElementTree(E.fromstring(robot_xml))
-# Inverse of the OS1 lidar-to-IMU transform used by FAST-LIO.
-# Keep the shared hardware description untouched. Serve this exact model to RSP.
-imu = robot.find("./joint[@name='os_imu_mount']/origin")
-imu.set("xyz", "-0.006253 0.011775 -0.028535")
-imu.set("rpy", "0 0 3.141592653589793")
-# A rigid, flat cylinder tilted by 1.57 instead of pi/2 steers
-# about one edge. Approximate the tire crown in Gazebo with a
-# central contact band and recessed shoulders. Keep R=100 mm,
-# total width=80 mm, mass, visual mesh and joint locations.
-from copy import deepcopy
-for corner in ('fl', 'fr', 'rl', 'rr'):
-    wheel = robot.find(f"./link[@name='{corner}_wheel_link']")
-    tread = wheel.find('collision')
-    tread.find('origin').set('rpy', '1.5707963267948966 0 0')
-    shoulder = deepcopy(tread)
-    shoulder.find('geometry/cylinder').set('radius', '0.098')
-    tread.find('geometry/cylinder').set('length', '0.016')
-    wheel.append(shoulder)
-# Static tire friction can hold a stopped steering joint 0.10 rad
-# away from center at Kp=160. Keep the 0.04 rad drive interlock.
-for plugin in robot.findall('./gazebo/plugin'):
-    if plugin.findtext('joint_name', '').endswith('_steering_joint'):
-        plugin.find('p_gain').text = '640.0'
 if sys.argv[1:] == ['--urdf']:
     print(E.tostring(robot.getroot(), encoding='unicode'))
     sys.exit(0)
 for mesh in robot.findall('.//mesh'):
     uri = mesh.get('filename')
-    prefix = f'package://{package}/'
-    if not uri.startswith(prefix):
-        raise ValueError(f'Unexpected mesh URI: {uri}')
-    path = share / uri[len(prefix):]
+    if not uri.startswith('package://'):
+        raise ValueError(uri)
+    pkg, relative = uri[10:].split('/', 1)
+    path = Path(get_package_share_directory(pkg)) / relative
     if not path.is_file():
         raise FileNotFoundError(path)
     mesh.set('filename', path.as_uri())
@@ -53,7 +34,7 @@ with tempfile.TemporaryDirectory(prefix='ranger_scene_') as tmp:
     robot.write(urdf, encoding='utf-8', xml_declaration=True)
     output = subprocess.check_output(['ign', 'sdf', '-p', str(urdf)])
 model = E.fromstring(output).find('model')
-if model is None or len(model.findall('joint')) != 8:
+if model is None or len([j for j in model.findall('joint') if j.get('type') != 'fixed']) != 8:
     raise RuntimeError('Could not convert Ranger model to SDF')
 # In server-only mode use collision primitives for the two large visual
 # meshes (63 MB total). Inertias, joints, sensor poses and collisions do not
@@ -85,8 +66,10 @@ if scene_name not in spawns:
     raise ValueError(f'Unknown Ranger scene: {scene_name}')
 model.find('pose').text = spawns[scene_name]
 world = E.parse(scene / f'worlds/{scene_name}.sdf')
+if os.getenv('RANGER_SIM_HEADLESS') == 'true':
+    world.find('.//render_engine').text = 'ogre2'
 world.find('world').append(model)
 E.indent(world)
-output = Path(tempfile.gettempdir()) / f'ranger_{scene_name}_{os.getuid()}.sdf'
+output = Path(tempfile.gettempdir()) / f'soy_{scene_name}_{lidar}_{os.getuid()}.sdf'
 world.write(output, encoding='utf-8', xml_declaration=True)
 print(output)

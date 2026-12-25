@@ -195,12 +195,15 @@ public:
       throw std::runtime_error("Input and output topics must be different");
     }
     const auto share = ament_index_cpp::get_package_share_directory("ranger_upper_self_filter");
+    const bool rev8 = declare_parameter("os1_rev8", false);
     mask_ = std::make_unique<SurfaceMask>(
-      std::filesystem::path(share) / "data/body_returns.xyz", tolerance);
+      std::filesystem::path(share) / (rev8 ? "data/rev8_returns.xyz" : "data/body_returns.xyz"), tolerance);
 
-    publisher_ = create_publisher<Cloud>(output, rclcpp::SensorDataQoS());
+    rclcpp::SensorDataQoS cloud_qos;
+    if (rev8) cloud_qos.reliable().keep_last(8);
+    publisher_ = create_publisher<Cloud>(output, cloud_qos);
     subscription_ = create_subscription<Cloud>(
-      input, rclcpp::SensorDataQoS(), [this](Cloud::UniquePtr cloud) {filter(std::move(cloud));});
+      input, cloud_qos, [this](Cloud::UniquePtr cloud) {filter(std::move(cloud));});
   }
 
 private:

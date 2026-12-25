@@ -1,0 +1,103 @@
+<?xml version="1.0" ?>
+<robot name="livox_mid360">
+  <link name="mid360_base_link">
+    <inertial>
+      <origin rpy="0 0 0" xyz="-0.000161 -0.000006 0.02205"/>
+      <mass value="0.265"/>
+      <inertia ixx="0.00012359" ixy="-0.0000000115" ixz="-0.0000001303" iyy="0.00013294" iyz="-0.0000000363" izz="0.00013181"/>
+    </inertial>
+    <visual name="mid360_base_visual">
+      <geometry>
+        <mesh filename="package://soyai_description/meshes/mid360_base.stl"/>
+      </geometry>
+      <material name="mid360_base_color">
+        <color rgba="0.29 0.31 0.34 1"/>
+      </material>
+    </visual>
+    <visual name="mid360_body_visual">
+      <geometry>
+        <mesh filename="package://soyai_description/meshes/mid360_body.stl"/>
+      </geometry>
+      <material name="mid360_body_color">
+        <color rgba="0.14 0.16 0.18 1"/>
+      </material>
+    </visual>
+    <visual name="mid360_dome_visual">
+      <geometry>
+        <mesh filename="package://soyai_description/meshes/mid360_dome.stl"/>
+      </geometry>
+      <material name="mid360_dome_color">
+        <color rgba="0.035 0.052 0.075 1"/>
+      </material>
+    </visual>
+    <visual name="mid360_connector_visual">
+      <geometry>
+        <mesh filename="package://soyai_description/meshes/mid360_connector.stl"/>
+      </geometry>
+      <material name="mid360_connector_color">
+        <color rgba="0.46 0.49 0.52 1"/>
+      </material>
+    </visual>
+    <visual name="mid360_hardware_visual">
+      <geometry>
+        <mesh filename="package://soyai_description/meshes/mid360_hardware.stl"/>
+      </geometry>
+      <material name="mid360_hardware_color">
+        <color rgba="0.33 0.35 0.38 1"/>
+      </material>
+    </visual>
+    <collision name="mid360_housing">
+      <origin xyz="0 0 0.0165"/>
+      <geometry>
+        <box size="0.065 0.065 0.033"/>
+      </geometry>
+    </collision>
+    <collision name="mid360_window">
+      <origin xyz="0 0 0.04655"/>
+      <geometry>
+        <cylinder length="0.0271" radius="0.02555"/>
+      </geometry>
+    </collision>
+    <collision name="mid360_socket">
+      <origin xyz="-0.03645 0 0.01425"/>
+      <geometry>
+        <box size="0.0079 0.022 0.016"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="mid360_lidar"/>
+  <joint name="mid360_lidar_joint" type="fixed">
+    <parent link="mid360_base_link"/>
+    <child link="mid360_lidar"/>
+    <origin xyz="0 0 0.047"/>
+  </joint>
+  <link name="mid360_imu"/>
+  <joint name="mid360_imu_joint" type="fixed">
+    <parent link="mid360_lidar"/>
+    <child link="mid360_imu"/>
+    <origin xyz="0.011 0.02329 -0.04412"/>
+  </joint>
+  <gazebo>
+    <plugin filename="liblivox_mid360_system.so" name="soyai::Mid360">
+      <body_name>mid360_base_link</body_name>
+      <scan_pose>0 0 0.047 0 0 0</scan_pose>
+      <frame_id>mid360_lidar</frame_id>
+      <topic>/livox/lidar</topic>
+      <max_range>40.0</max_range>
+    </plugin>
+  </gazebo>
+  <gazebo reference="mid360_base_link">
+    <sensor name="mid360_inertial" type="imu">
+      <pose>0.011 0.02329 0.00288 0 0 0</pose>
+      <topic>/livox/imu</topic>
+      <gz_frame_id>mid360_imu</gz_frame_id>
+      <update_rate>200</update_rate>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <imu/>
+    </sensor>
+  </gazebo>
+  <gazebo>
+    <static>true</static>
+  </gazebo>
+</robot>

@@ -59,10 +59,10 @@ def generate_launch_description():
         # 关节状态 ign -> ROS (标准话题名 /joint_states)
         '/joint_state@sensor_msgs/msg/JointState[ignition.msgs.Model',
         '/model/ranger_mini_v3_upper/pose@geometry_msgs/msg/PoseStamped[ignition.msgs.Pose',
-        # Gazebo simulated Ouster data -> ROS 2
-        '/ouster/points@sensor_msgs/msg/PointCloud2[ignition.msgs.PointCloudPacked',
-        '/ouster/imu@sensor_msgs/msg/Imu[ignition.msgs.IMU',
     ]
+    if os.getenv('RANGER_LIDAR', 'ouster') == 'mid360':
+        # OS1 publishes both ROS topics itself. Mid-360 bridges only the IMU.
+        bridge_args.append('/livox/imu@sensor_msgs/msg/Imu[ignition.msgs.IMU')
     for j in steering:
         bridge_args.append(
             f'/model/{MODEL_NAME}/joint/{j}/cmd_pos'
@@ -108,7 +108,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument("headless", default_value="false"),
         DeclareLaunchArgument("scene", default_value="loop_corridor"),
-        DeclareLaunchArgument("ign_partition", default_value="ranger_mapping_scene"),
+        DeclareLaunchArgument("ign_partition", default_value="soy_sim_100"),
         DeclareLaunchArgument("ros_domain_id", default_value="100", choices=["100"]),
         DeclareLaunchArgument("ros_localhost_only", default_value="1", choices=["1"]),
         SetEnvironmentVariable("ROS_DOMAIN_ID", LaunchConfiguration("ros_domain_id")),

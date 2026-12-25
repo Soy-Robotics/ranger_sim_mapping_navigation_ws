@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>robosense_fairy_sim</name>
+  <version>1.0.0</version>
+  <description>RoboSense Fairy ray casting for Gazebo Fortress and ROS 2 Humble</description>
+  <maintainer email="maintainer@example.com">SoyAI simulation</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>ignition-transport11</depend>
+  <depend>ignition-gazebo6</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- xyz / rpy place the center of the bottom face on the parent. SI units. -->
+  <xacro:macro name="livox_mid360" params="parent xyz:='0 0 0' rpy:='0 0 0' prefix:=mid360_ topic:=/livox max_range:=40.0 sensors:=true">
+    <xacro:if value="${parent != ''}">
+      <joint name="${prefix}mount_joint" type="fixed">
+        <parent link="${parent}"/>
+        <child link="${prefix}base_link"/>
+        <origin xyz="${xyz}" rpy="${rpy}"/>
+      </joint>
+      <gazebo reference="${prefix}mount_joint">
+        <preserveFixedJoint>true</preserveFixedJoint>
+      </gazebo>
+    </xacro:if>
+    <link name="${prefix}base_link">
+      <!-- Uniform-density estimate from the assembly, scaled to 265 g. -->
+      <inertial>
+        <origin xyz="-0.000161 -0.000006 0.02205" rpy="0 0 0"/>
+        <mass value="0.265"/>
+        <inertia ixx="0.00012359" ixy="-0.0000000115" ixz="-0.0000001303"
+                 iyy="0.00013294" iyz="-0.0000000363" izz="0.00013181"/>
+      </inertial>
+      <visual name="${prefix}base_visual">
+        <geometry><mesh filename="package://soyai_description/meshes/mid360_base.stl"/></geometry>
+        <material name="${prefix}base_color"><color rgba="0.29 0.31 0.34 1"/></material>
+      </visual>
+      <visual name="${prefix}body_visual">
+        <geometry><mesh filename="package://soyai_description/meshes/mid360_body.stl"/></geometry>
+        <material name="${prefix}body_color"><color rgba="0.14 0.16 0.18 1"/></material>
+      </visual>
+      <visual name="${prefix}dome_visual">
+        <geometry><mesh filename="package://soyai_description/meshes/mid360_dome.stl"/></geometry>
+        <material name="${prefix}dome_color"><color rgba="0.035 0.052 0.075 1"/></material>
+      </visual>
+      <visual name="${prefix}connector_visual">
+        <geometry><mesh filename="package://soyai_description/meshes/mid360_connector.stl"/></geometry>
+        <material name="${prefix}connector_color"><color rgba="0.46 0.49 0.52 1"/></material>
+      </visual>
+      <visual name="${prefix}hardware_visual">
+        <geometry><mesh filename="package://soyai_description/meshes/mid360_hardware.stl"/></geometry>
+        <material name="${prefix}hardware_color"><color rgba="0.33 0.35 0.38 1"/></material>
+      </visual>
+      <collision name="${prefix}housing">
+        <origin xyz="0 0 0.0165"/>
+        <geometry><box size="0.065 0.065 0.033"/></geometry>
+      </collision>
+      <collision name="${prefix}window">
+        <origin xyz="0 0 0.04655"/>
+        <geometry><cylinder radius="0.02555" length="0.0271"/></geometry>
+      </collision>
+      <collision name="${prefix}socket">
+        <origin xyz="-0.03645 0 0.01425"/>
+        <geometry><box size="0.0079 0.022 0.016"/></geometry>
+      </collision>
+    </link>
+    <link name="${prefix}lidar"/>
+    <joint name="${prefix}lidar_joint" type="fixed">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}lidar"/>
+      <origin xyz="0 0 0.047"/>
+    </joint>
+    <link name="${prefix}imu"/>
+    <joint name="${prefix}imu_joint" type="fixed">
+      <parent link="${prefix}lidar"/>
+      <child link="${prefix}imu"/>
+      <origin xyz="0.011 0.02329 -0.04412"/>
+    </joint>
+    <!-- Attach both sensors to the physical body. TF-only links can be lumped by SDFormat. -->
+    <xacro:if value="${sensors}">
+      <gazebo>
+        <plugin filename="liblivox_mid360_system.so" name="soyai::Mid360">
+          <body_name>${prefix}base_link</body_name>
+          <scan_pose>0 0 0.047 0 0 0</scan_pose>
+          <frame_id>${prefix}lidar</frame_id>
+          <topic>${topic}/lidar</topic>
+          <max_range>${max_range}</max_range>
+        </plugin>
+      </gazebo>
+      <gazebo reference="${prefix}base_link">
+        <sensor name="${prefix}inertial" type="imu">
+          <pose>0.011 0.02329 0.00288 0 0 0</pose>
+          <topic>${topic}/imu</topic>
+          <gz_frame_id>${prefix}imu</gz_frame_id>
+          <update_rate>200</update_rate>
+          <always_on>true</always_on>
+          <visualize>false</visualize>
+          <imu/>
+        </sensor>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+</robot>

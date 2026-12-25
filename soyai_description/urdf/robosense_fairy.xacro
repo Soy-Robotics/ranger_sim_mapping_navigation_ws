@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="robosense_fairy" params="parent xyz:='0 0 0' rpy:='0 0 0' prefix:=fairy96_ topic:=/fairy96 sensors:=true channels:=96 min_range:=0.2 max_range:=150.0">
+    <xacro:if value="${parent != ''}">
+      <joint name="${prefix}mount_joint" type="fixed">
+        <parent link="${parent}"/><child link="${prefix}base_link"/>
+        <origin xyz="${xyz}" rpy="${rpy}"/>
+      </joint>
+      <gazebo reference="${prefix}mount_joint">
+        <preserveFixedJoint>true</preserveFixedJoint>
+      </gazebo>
+    </xacro:if>
+    <link name="${prefix}base_link">
+      <inertial>
+        <origin xyz="0 0 0.035"/><mass value="0.35"/>
+        <inertia ixx="0.000266" ixy="0" ixz="0" iyy="0.000266" iyz="0" izz="0.000246"/>
+      </inertial>
+      <visual>
+        <geometry><mesh filename="package://soyai_description/meshes/robosense_fairy.stl"/></geometry>
+        <material name="${prefix}black"><color rgba="0.12 0.12 0.13 1"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.035"/>
+        <geometry><cylinder radius="0.0375" length="0.070"/></geometry>
+      </collision>
+    </link>
+    <link name="${prefix}link"/>
+    <joint name="${prefix}lidar_mount" type="fixed">
+      <parent link="${prefix}base_link"/><child link="${prefix}link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+    <link name="${prefix}imu_link"/>
+    <joint name="${prefix}imu_mount" type="fixed">
+      <parent link="${prefix}link"/><child link="${prefix}imu_link"/>
+      <origin xyz="0.01365 0.00782 0.00492" rpy="-0.00266708842944 -0.01000645588992 -0.01089707042529"/>
+    </joint>
+    <xacro:if value="${sensors}">
+      <gazebo>
+        <plugin filename="librobosense_fairy_system.so" name="soyai::Fairy">
+          <body_name>${prefix}base_link</body_name>
+          <scan_pose>0 0 0 0 0 0</scan_pose>
+          <frame_id>${prefix}link</frame_id>
+          <imu_frame>${prefix}imu_link</imu_frame>
+          <topic>${topic}</topic>
+          <channels>${channels}</channels>
+          <min_range>${min_range}</min_range>
+          <max_range>${max_range}</max_range>
+        </plugin>
+      </gazebo>
+      <gazebo reference="${prefix}base_link">
+        <sensor name="${prefix}inertial" type="imu">
+          <pose>0.01365 0.00782 0.00492 -0.00266708842944 -0.01000645588992 -0.01089707042529</pose>
+          <topic>${topic}/imu_raw</topic>
+          <gz_frame_id>${prefix}imu_link</gz_frame_id>
+          <update_rate>200</update_rate>
+          <imu>
+            <angular_velocity><x><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></x><y><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></y><z><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></z></angular_velocity>
+            <linear_acceleration><x><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></x><y><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></y><z><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></z></linear_acceleration>
+          </imu>
+          <always_on>true</always_on>
+          <visualize>false</visualize>
+        </sensor>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+</robot>

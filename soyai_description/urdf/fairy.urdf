@@ -1,0 +1,103 @@
+<?xml version="1.0" ?>
+<robot name="robosense_fairy">
+  <link name="fairy96_base_link">
+    <inertial>
+      <origin xyz="0 0 0.035"/>
+      <mass value="0.35"/>
+      <inertia ixx="0.000266" ixy="0" ixz="0" iyy="0.000266" iyz="0" izz="0.000246"/>
+    </inertial>
+    <visual>
+      <geometry>
+        <mesh filename="package://soyai_description/meshes/robosense_fairy.stl"/>
+      </geometry>
+      <material name="fairy96_black">
+        <color rgba="0.12 0.12 0.13 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.035"/>
+      <geometry>
+        <cylinder length="0.070" radius="0.0375"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="fairy96_link"/>
+  <joint name="fairy96_lidar_mount" type="fixed">
+    <parent link="fairy96_base_link"/>
+    <child link="fairy96_link"/>
+    <origin rpy="0 0 0" xyz="0 0 0"/>
+  </joint>
+  <link name="fairy96_imu_link"/>
+  <joint name="fairy96_imu_mount" type="fixed">
+    <parent link="fairy96_link"/>
+    <child link="fairy96_imu_link"/>
+    <origin rpy="-0.00266708842944 -0.01000645588992 -0.01089707042529" xyz="0.01365 0.00782 0.00492"/>
+  </joint>
+  <gazebo>
+    <plugin filename="librobosense_fairy_system.so" name="soyai::Fairy">
+      <body_name>fairy96_base_link</body_name>
+      <scan_pose>0 0 0 0 0 0</scan_pose>
+      <frame_id>fairy96_link</frame_id>
+      <imu_frame>fairy96_imu_link</imu_frame>
+      <topic>/fairy96</topic>
+      <channels>96</channels>
+      <min_range>0.2</min_range>
+      <max_range>150.0</max_range>
+    </plugin>
+  </gazebo>
+  <gazebo reference="fairy96_base_link">
+    <sensor name="fairy96_inertial" type="imu">
+      <pose>0.01365 0.00782 0.00492 -0.00266708842944 -0.01000645588992 -0.01089707042529</pose>
+      <topic>/fairy96/imu_raw</topic>
+      <gz_frame_id>fairy96_imu_link</gz_frame_id>
+      <update_rate>200</update_rate>
+      <imu>
+        <angular_velocity>
+          <x>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.0002</stddev>
+            </noise>
+          </z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.002</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.002</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <mean>0</mean>
+              <stddev>0.002</stddev>
+            </noise>
+          </z>
+        </linear_acceleration>
+      </imu>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+    </sensor>
+  </gazebo>
+  <gazebo>
+    <static>true</static>
+  </gazebo>
+</robot>

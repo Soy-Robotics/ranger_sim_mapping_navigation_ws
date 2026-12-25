@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>livox_mid360_sim</name>
+  <version>1.0.0</version>
+  <description>Livox MID-360 pattern ray casting for Gazebo Fortress and ROS 2 Humble</description>
+  <maintainer email="maintainer@example.com">SoyAI simulation</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>livox_ros_driver2</depend>
+  <depend>ignition-gazebo6</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

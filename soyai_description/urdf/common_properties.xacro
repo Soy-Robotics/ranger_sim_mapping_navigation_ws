@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="mount_x" default="0.0" />
+  <xacro:arg name="mount_y" default="0.0" />
+  <xacro:arg name="mount_z" default="0.025" />
+  <xacro:arg name="mount_roll" default="0.0" />
+  <xacro:arg name="mount_pitch" default="0.0" />
+  <xacro:arg name="mount_yaw" default="0.0" />
+  <xacro:arg name="payload_mass_kg" default="10.0" />
+  <xacro:property name="payload_mass" value="$(arg payload_mass_kg)" />
+  <xacro:arg name="lidar" default="ouster"/>
+  <xacro:arg name="lidar_xyz" default="0.20688 0 0.3117079"/>
+  <xacro:arg name="lidar_rpy" default="0 0 0"/>
+  <xacro:arg name="upper" default="true"/>
+  <xacro:arg name="sensors" default="true"/>
+  <xacro:property name="selected_lidar" value="${dict(ouster='ouster', ouster_rev8='ouster_rev8', mid360='mid360', fairy='fairy', none='none')['$(arg lidar)']}"/>
+</robot>

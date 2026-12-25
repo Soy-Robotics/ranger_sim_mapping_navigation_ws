@@ -11,7 +11,8 @@ from ranger_gazebo.maps import named_map, checked_map, require_sim, convert
 from ranger_gazebo.motion_control_node import MotionControlNode as Drive
 
 
-def test_geometry():
+def test_geometry(monkeypatch):
+    monkeypatch.setenv('RANGER_LIDAR','ouster')
     model = ET.fromstring(subprocess.check_output(
         ['ros2', 'run', 'ranger_mapping_test_scene', 'prepare_scene', '--urdf']))
     def origin(joint, key='xyz'):
@@ -28,8 +29,9 @@ def test_geometry():
         assert float(shoulder.get('radius')) < Drive.WHEEL_RADIUS
         assert float(shoulder.get('length')) == pytest.approx(.08)
         assert float(radius.get('length')) < float(shoulder.get('length'))
-    assert origin('base_footprint_joint')[2] + origin('os_lidar_mount')[2] == pytest.approx(.6929)
-    assert origin('os_lidar_mount')[0] == .2037
+    chain = ['base_footprint_joint','upper_assembly_mount','os_mount_joint','os_lidar_mount']
+    assert sum(origin(j)[2] for j in chain) == pytest.approx(.6929)
+    assert sum(origin(j)[0] for j in chain) == pytest.approx(.2037)
     assert origin('os_lidar_mount','rpy')[2] == pytest.approx(math.pi)
     cfg = Path(share('ranger_upper_self_filter')) / 'config/os1_128_filtered.yaml'
     ext = yaml.safe_load(cfg.read_text())['/**']['ros__parameters']['mapping']
@@ -114,3 +116,17 @@ def test_steering_interlock_and_spin():
     assert drive.current_wz == 0.
     assert drive.wheel_target['fl'] == 0.
     assert drive.last_direction['fl'] == target
+
+def test_os1_floor_estimate(tmp_path):
+    import numpy as np
+    from ranger_gazebo.maps import os1_floor
+    nominal=-0.664365
+    x,y=np.meshgrid(np.linspace(-2,28,65),np.linspace(0,21,64))
+    z=.0026*x+.0042*y-.675
+    z[::7,:]+=.16
+    samples=np.column_stack((x.ravel(),y.ravel(),z.ravel())).astype('<f4')
+    path=tmp_path/'tilted.pcd'
+    path.write_bytes(b"FIELDS x y z\nSIZE 4 4 4\nTYPE F F F\nCOUNT 1 1 1\nDATA binary\n"+samples.tobytes())
+    assert os1_floor(path,nominal)==pytest.approx((.0026,.0042,-.675),abs=1.e-5)
+    path.write_bytes(b"DATA ascii\n")
+    assert os1_floor(path,nominal)==(0.,0.,nominal)

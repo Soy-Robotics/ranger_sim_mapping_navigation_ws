@@ -1,0 +1,40 @@
+# Fairy96. Transform from fairy96_link to fairy96_imu_link.
+/**:
+  ros__parameters:
+    feature_extract_enable: false
+    point_filter_num: 5
+    max_iteration: 3
+    filter_size_surf: 0.2
+    filter_size_map: 0.5
+    cube_side_length: 1000.0
+    runtime_pos_log_enable: false
+    common:
+      lid_topic: /fairy96/points
+      imu_topic: /fairy96/imu
+      time_sync_en: false
+      time_offset_lidar_to_imu: 0.0
+    preprocess:
+      lidar_type: 2
+      scan_line: 96
+      scan_rate: 10
+      timestamp_unit: 0
+      blind: 0.5
+    mapping:
+      acc_cov: 0.1
+      gyr_cov: 0.1
+      b_acc_cov: 0.0001
+      b_gyr_cov: 0.0001
+      fov_degree: 360.0
+      det_range: 150.0
+      extrinsic_est_en: false
+      extrinsic_T: [-0.013612528131748071, -0.00795548996300421, -0.004805263890491466]
+      extrinsic_R: [0.9998905663260352, -0.010896309220489632, 0.010006288901084449, 0.010923502046984787, 0.9999367802373483, -0.002666951742058968, -0.0099765963750175, 0.0027759636050252653, 0.999946379337829]
+    publish:
+      path_en: true
+      map_en: true  # The official /map_save service writes the accumulated /Laser_map.
+      scan_publish_en: true
+      dense_publish_en: false
+      scan_bodyframe_pub_en: false
+    pcd_save:
+      pcd_save_en: true
+      interval: -1

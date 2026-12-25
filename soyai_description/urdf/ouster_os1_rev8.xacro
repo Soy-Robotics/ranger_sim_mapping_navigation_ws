@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="ouster_os1_rev8" params="parent xyz:='0 0 0' rpy:='0 0 0' prefix:=os_ topic:=/ouster sensors:=true soy_mask:=false">
+    <xacro:if value="${parent != ''}">
+      <joint name="${prefix}mount_joint" type="fixed">
+        <parent link="${parent}"/><child link="${prefix}base_link"/>
+        <origin xyz="${xyz}" rpy="${rpy}"/>
+      </joint>
+      <gazebo reference="${prefix}mount_joint">
+        <preserveFixedJoint>true</preserveFixedJoint>
+      </gazebo>
+    </xacro:if>
+    <link name="${prefix}base_link">
+      <inertial>
+        <origin xyz="0 0 0.031758"/><mass value="0.58"/>
+        <inertia ixx="0.000443" ixy="0" ixz="0" iyy="0.000443" iyz="0" izz="0.000461"/>
+      </inertial>
+      <visual>
+        <geometry><mesh filename="package://soyai_description/meshes/ouster_os1_rev8.stl"/></geometry>
+        <material name="${prefix}black"><color rgba="0.12 0.12 0.13 1"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.037675"/>
+        <geometry><cylinder radius="0.0435" length="0.07535"/></geometry>
+      </collision>
+    </link>
+    <link name="${prefix}lidar"/>
+    <joint name="${prefix}lidar_mount" type="fixed">
+      <parent link="${prefix}base_link"/><child link="${prefix}lidar"/>
+      <origin xyz="0 0 0.038195" rpy="0 0 3.141592653589793"/>
+    </joint>
+    <link name="${prefix}imu"/>
+    <joint name="${prefix}imu_mount" type="fixed">
+      <parent link="${prefix}lidar"/><child link="${prefix}imu"/>
+      <origin xyz="0.017 0 -0.03055" rpy="0 0 3.141592653589793"/>
+    </joint>
+    <xacro:if value="${sensors}">
+      <gazebo>
+        <plugin filename="libouster_os1_rev8_system.so" name="soyai::OS1Rev8">
+          <body_name>${prefix}base_link</body_name>
+          <scan_pose>0 0 0.038195 0 0 3.141592653589793</scan_pose>
+          <frame_id>${prefix}lidar</frame_id>
+          <imu_frame>${prefix}imu</imu_frame>
+          <topic>${topic}</topic>
+          <soy_mask>${soy_mask}</soy_mask>
+        </plugin>
+      </gazebo>
+      <gazebo reference="${prefix}base_link">
+        <sensor name="${prefix}inertial" type="imu">
+          <pose>-0.017 0 0.007645 0 0 0</pose>
+          <topic>${topic}/imu</topic>
+          <gz_frame_id>${prefix}imu</gz_frame_id>
+          <!-- 1 ms physics step, plugin resamples to 640 Hz. -->
+          <update_rate>1000</update_rate>
+          <imu>
+            <angular_velocity><x><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></x><y><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></y><z><noise type="gaussian"><mean>0</mean><stddev>0.0002</stddev></noise></z></angular_velocity>
+            <linear_acceleration><x><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></x><y><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></y><z><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev></noise></z></linear_acceleration>
+          </imu>
+          <always_on>true</always_on>
+          <visualize>false</visualize>
+        </sensor>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+</robot>

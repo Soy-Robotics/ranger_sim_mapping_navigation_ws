@@ -8,93 +8,127 @@
 
 [![索亚上装四款雷达装配对比，从左至右为 Ouster OS1-128 Rev6、Rev8、Livox Mid-360 和 RoboSense Fairy96](docs/images/lidar_comparison.png)](docs/images/lidar_comparison.png)
 
-**本仓库仅用于仿真。** 示例采用 Ranger Mini V3 底盘和 Ouster OS1-128 雷达，在 Gazebo 中用 FAST-LIO 建图，再用 Nav2 定位和导航，无需接入 RTK。想先看导航效果，完成第 1 步后可直接使用第 4 步的示例地图。
+**本仓库仅用于仿真。** 在 Gazebo 中运行 Ranger Mini V3，用 FAST-LIO 建图，再用 Nav2 定位和导航。四款雷达均有对应的模型、仿真插件和示例地图，无需连接实车、雷达或 RTK。想先看效果，完成第 1 步后直接按第 2 步导航。
 
 ## 1. 下载与编译
 
-使用 Ubuntu 22.04 桌面版，先安装 [ROS 2 Humble Desktop](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html) 和 [Gazebo Fortress](https://gazebosim.org/docs/fortress/install_ubuntu/)。打开 Bash 终端 A。
+使用 Ubuntu 22.04、[ROS 2 Humble Desktop](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html) 和 [Gazebo Fortress](https://gazebosim.org/docs/fortress/install_ubuntu/)。在新的 Bash 终端执行以下命令。如果已有同名工作空间，请换一个空目录，并相应调整后续路径。
 
 ```bash
 source /opt/ros/humble/setup.bash
 sudo apt update
 sudo apt install -y git build-essential cmake python3-colcon-common-extensions \
   python3-rosdep python3-dev python3-numpy python3-yaml python3-pil \
-  libpcl-dev libeigen3-dev ros-humble-pcl-ros ros-humble-pcl-conversions \
-  ros-humble-ros-gz ros-humble-navigation2 ros-humble-nav2-bringup \
-  ros-humble-pointcloud-to-laserscan
-git clone https://github.com/Soy-Robotics/ranger_sim_mapping_navigation_ws.git ~/soy_nav_ws
-cd ~/soy_nav_ws
+  libpcl-dev libeigen3-dev libignition-gazebo6-dev libignition-transport11-dev \
+  ros-humble-pcl-ros ros-humble-pcl-conversions ros-humble-ros-gz \
+  ros-humble-navigation2 ros-humble-nav2-bringup ros-humble-xacro
+git clone https://github.com/Soy-Robotics/ranger_sim_mapping_navigation_ws.git ~/navigation_sim_ws
+cd ~/navigation_sim_ws
 test -f /etc/ros/rosdep/sources.list.d/20-default.list || sudo rosdep init
 rosdep update
-rosdep install --from-paths src --ignore-src --rosdistro humble -y
+rosdep install --from-paths src soyai_description --ignore-src --rosdistro humble -y
 bash scripts/build.sh
+```
+
+看到 `12 packages finished` 后继续。内存不足时用 `WORKERS=1 JOBS=1 bash scripts/build.sh` 编译。
+
+**每次新开终端都先执行下面两行。** 建图和导航各用两个终端，A 运行仿真，B 下发任务。脚本将仿真限制在本机 ROS 域 100。
+
+```bash
+cd ~/navigation_sim_ws
 source scripts/env.sh
 ```
 
-看到编译汇总中所有包均为 `finished` 后继续。内存不足时用 `WORKERS=1 JOBS=1 bash scripts/build.sh` 重新编译。
+## 2. 切换雷达，使用自带地图导航
 
-**每次新开终端**，先执行以下两行。请使用独立的仿真工作空间，避免加载实车驱动。
+**换雷达只需改启动参数，无需修改 URDF 或重新编译。** 先在终端 B 结束当前任务，再在终端 A 按 Ctrl+C，等 Gazebo 和 RViz 退出后重新启动。省略 `--lidar` 时默认安装 Rev6。
+
+**终端 A** 选择一行。未指定地图名时，自动加载该雷达对应的环廊地图。
+
+| 雷达 | 地图 | 启动导航 |
+|---|---|---|
+| Ouster OS1-128 Rev6（默认） | `os128` | `ros2 run ranger_gazebo demo nav --lidar ouster` |
+| Ouster OS1-128 Rev8 | `os128r8` | `ros2 run ranger_gazebo demo nav --lidar ouster_rev8` |
+| Livox Mid-360 | `livox01` | `ros2 run ranger_gazebo demo nav --lidar mid360` |
+| RoboSense Fairy96 | `fairy96` | `ros2 run ranger_gazebo demo nav --lidar fairy` |
+
+**终端 B** 等 Gazebo 出现车辆、RViz 显示地图后，在默认出生点选择对应的一行。程序会设置初始位姿并依次发送目标。
 
 ```bash
-cd ~/soy_nav_ws
-source scripts/env.sh
+# Rev6 地图
+ros2 run ranger_gazebo ring_tour --initialize --map-lidar ouster --end 3
+# Rev8 地图，完整一圈
+ros2 run ranger_gazebo ring_tour --initialize --map-lidar ouster_rev8 --end 8
+# Mid-360 地图
+ros2 run ranger_gazebo ring_tour --initialize --map-lidar mid360 --end 3
+# Fairy96 地图
+ros2 run ranger_gazebo ring_tour --initialize --map-lidar fairy --end 3
 ```
 
-## 2. 环廊建图
+看到 `TOUR_COMPLETE 1 3` 或 `TOUR_COMPLETE 1 8` 表示巡航完成。也可以在 RViz 用 **2D Pose Estimate** 设置初始位置和朝向，确认激光与地图墙体对齐后，用 **Nav2 Goal** 指定目标。
 
-**终端 A** 启动 Gazebo、RViz 和 FAST-LIO。地图名用 `ring01`，再次建图时请换新名字，并同步修改后续命令。
+**换雷达但保留原地图时**，`--lidar` 选当前安装的雷达，`--map-lidar` 选建图时的雷达。比如换装 Mid-360 后继续使用 Rev6 的 `os128` 地图，分别运行以下命令。
 
 ```bash
-ros2 run ranger_gazebo demo mapping ring01
+# 终端 A
+ros2 run ranger_gazebo demo nav os128 --lidar mid360
+# 终端 B
+ros2 run ranger_gazebo ring_tour --initialize --map-lidar ouster --end 3
 ```
 
-**终端 B** 加载环境后，等 RViz 出现点云，再运行以下命令。机器人会沿默认环廊行驶一圈并停车。
+## 3. 任选一款雷达建图，再用新地图导航
+
+**终端 A** 先关闭已有仿真，再选择一行。每次建图请用新地图名，下文以 Rev8 的 `rev8_new` 为例。
+
+| 雷达 | 启动建图 |
+|---|---|
+| Ouster OS1-128 Rev6 | `ros2 run ranger_gazebo demo mapping rev6_new --lidar ouster` |
+| Ouster OS1-128 Rev8 | `ros2 run ranger_gazebo demo mapping rev8_new --lidar ouster_rev8` |
+| Livox Mid-360 | `ros2 run ranger_gazebo demo mapping mid_new --lidar mid360` |
+| RoboSense Fairy96 | `ros2 run ranger_gazebo demo mapping fairy_new --lidar fairy` |
+
+**终端 B** 等 RViz 出现点云，启动环廊自动建图。
 
 ```bash
 ros2 run ranger_gazebo ring_survey
 ```
 
-## 3. 保存并生成二维地图
-
-看到 `SURVEY_COMPLETE` 后，**保持终端 A 运行**，在终端 B 保存点云。
+看到 `SURVEY_COMPLETE` 后，**保持终端 A 运行**，在 B 保存点云。使用其他雷达时，把下面的 `rev8_new` 全部换成上表中选用的地图名。
 
 ```bash
-ros2 service call /map_save std_srvs/srv/Trigger "{}"
-grep -am1 '^POINTS ' maps/ring01.pcd
+ros2 service call /map_save std_srvs/srv/Trigger '{}'
+grep -am1 '^POINTS ' maps/rev8_new.pcd
 ```
 
-确认返回 `success=True` 且 `POINTS` 后的点数大于 0，再到终端 A 按 `Ctrl+C` 退出。**直接退出不会保存地图。**
-
-等仿真完全退出，在终端 A 执行转换。
+确认 `success=True` 且点数大于零，再到 **终端 A** 按 Ctrl+C。等仿真完全退出，仍在 A 转换地图并启动导航。将 `ouster_rev8` 换成此次要安装的雷达参数。
 
 ```bash
-ros2 run ranger_gazebo demo convert ring01
+ros2 run ranger_gazebo demo convert rev8_new
+ros2 run ranger_gazebo demo nav rev8_new --lidar ouster_rev8
 ```
 
-生成的 `maps/ring01_2d/ring01.yaml` 和 `ring01.pgm` 需要放在同一目录。
+回到 **终端 B**，按第 2 步选择与建图雷达对应的巡航命令。自动初始化适用于默认环廊出生点，其他场景请在 RViz 手动定位。
 
-## 4. 定位与导航
+保留 `maps/rev8_new.pcd` 和记录建图雷达的 `maps/rev8_new.lidar`，转换时会自动选择投影参数。二维地图保存在 `maps/rev8_new_2d/`，YAML 与 PGM 文件应放在一起。
 
-**终端 A** 加载刚生成的地图。若跳过了建图，改用 `ros2 run ranger_gazebo demo nav` 加载自带的环廊地图。两种命令只运行一个。
+## 4. 查看模型与检查数据
+
+[整车与雷达模型](soyai_description/README.md) · [三维查看器](soyai_description/preview/soyai_3d.html) · [工控机验证结果](docs/verification.md) · [组件来源](THIRD_PARTY_NOTICES.md)
+
+下载仓库后，可用浏览器打开本地的 `soyai_description/preview/soyai_3d.html` 旋转模型和切换雷达。整车模型入口是 [soyai.urdf.xacro](soyai_description/urdf/soyai.urdf.xacro)。独立查看时先关闭整车仿真，再任选一条命令，将 `ouster_rev8` 换成第 2 步的雷达参数。
 
 ```bash
-ros2 run ranger_gazebo demo nav ring01
+ros2 launch soyai_description display.launch.py lidar:=ouster_rev8     # RViz 整车
+ros2 launch soyai_description lidar_demo.launch.py lidar:=ouster_rev8  # Gazebo 单雷达
 ```
 
-等 Gazebo 中出现机器人、RViz 中显示地图后，选择一种操作方式。
+整车导航时，在另一个已加载环境的终端运行对应检查。
 
-**自动导航**　在终端 B 运行下方命令。它会设置起点，再依次发送 8 个目标。看到 `TOUR_COMPLETE 1 8` 表示完成。仅适用于默认环廊、机器人还在出生点时。
+| 插件说明 | 雷达话题 | 检查命令 |
+|---|---|---|
+| [OS1 Rev6](src/ouster_os1_sim/README.md) | `/ouster/points` | `python3 scripts/check_os1.py` |
+| [OS1 Rev8](src/ouster_os1_sim/REV8.md) | `/ouster/points` | `python3 scripts/check_os1.py --rev8` |
+| [Mid-360](src/livox_mid360_sim/README.md) | `/livox/lidar`（CustomMsg） | `python3 scripts/check_livox.py` |
+| [Fairy96](src/robosense_fairy_sim/README.md) | `/fairy96/points_raw` | `python3 scripts/check_fairy.py` |
 
-```bash
-ros2 run ranger_gazebo ring_tour --initialize --end 8
-```
-
-**手动导航**　在 RViz 点击 **2D Pose Estimate**，从地图左下方环廊起点约 `(-0.21, 0.012) m` 向右拖动。等激光点与墙面重合，点击 **Nav2 Goal**，在通道空白处按下鼠标并拖动，箭头指向希望机器人到达时的朝向。
-
-结束时，若自动任务还在运行，先在终端 B 按 `Ctrl+C`，再在终端 A 按 `Ctrl+C`。
-
-## 模型与源码
-
-根目录的 [URDF 文件夹](URDF/) 中有 [URDF 模型](URDF/ranger_mini_v3_upper.urdf) 和 [Xacro 源文件](URDF/ranger_mini_v3_upper.urdf.xacro)。[网格文件](src/ranger_mini_v3_upper_description/meshes) 通过 ROS 包引用。退出仿真后，可运行 `ros2 launch ranger_mini_v3_upper_description display.launch.py` 查看模型。
-
-建图使用 [FAST-LIO 官方 ROS2 源码](src/FAST_LIO)，[雷达和 IMU 参数](src/ranger_upper_self_filter/config/os1_128_filtered.yaml) 单独存放。导航使用 Nav2 Humble 自带的 DWB 控制器和行为树，[仿真启动文件](src/ranger_gazebo/launch/nav2_sim.launch.py) 适配车体半径和定位扫描话题。详见[组件来源](THIRD_PARTY_NOTICES.md)。
+Rev6 采用实车标定数据，Rev8 采用标称扫描角，Fairy96 使用简化外壳。Mid-360 按官方轨迹循环扫描。仿真使用[上游 FAST-LIO](src/FAST_LIO/) 和 Nav2 的 DWB 控制器，未模拟 RTK。

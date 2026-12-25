@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<robot name="ouster_os1" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="ouster_os1.xacro"/>
+  <xacro:ouster_os1 parent=""/>
+  <gazebo><static>true</static></gazebo>
+</robot>

@@ -21,3 +21,16 @@
 .idea/
 .DS_Store
 Thumbs.db
+/runs/
+/deps/
+/src/FAST_LIO/Log/*.txt
+!/maps/livox01_2d/
+!/maps/livox01.lidar
+!/maps/os128_2d/
+!/maps/os128.lidar
+!/maps/fairy96_2d/
+!/maps/fairy96.lidar
+!/maps/os128r8_2d/
+!/maps/os128r8.lidar
+/soyai_description/stp/upper_no_lidar.stp
+/soyai_description/stp/ranger_mini_v3.stp
