@@ -6,6 +6,8 @@
 - **激光雷达**扫描周围环境，生成三维点云，帮助机器人识别墙体、通道和障碍物。默认搭载 Ouster OS1-128 Rev6，也可选配 Ouster OS1-128 Rev8、Livox Mid-360 或 RoboSense Fairy96。
 - **RTK 定位模块**在卫星信号良好且有差分数据的室外环境中，为机器人提供高精度位置参考。
 
+[![索亚上装四款雷达装配对比，从左至右为 Ouster OS1-128 Rev6、Rev8、Livox Mid-360 和 RoboSense Fairy96](docs/images/lidar_comparison.png)](docs/images/lidar_comparison.png)
+
 **本仓库仅用于仿真。** 示例采用 Ranger Mini V3 底盘和 Ouster OS1-128 雷达，在 Gazebo 中用 FAST-LIO 建图，再用 Nav2 定位和导航，无需接入 RTK。想先看导航效果，完成第 1 步后可直接使用第 4 步的示例地图。
 
 ## 1. 下载与编译
