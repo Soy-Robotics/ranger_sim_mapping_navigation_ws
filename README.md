@@ -6,6 +6,8 @@
 - **激光雷达**扫描周围环境，生成三维点云，帮助机器人识别墙体、通道和障碍物。默认搭载 Ouster OS1-128 Rev6，也可选配 Ouster OS1-128 Rev8、Livox Mid-360 或 RoboSense Fairy96。
 - **RTK 定位模块**在卫星信号良好且有差分数据的室外环境中，为机器人提供高精度位置参考。
 
+[![索亚上装四款雷达装配对比，从左至右为 Ouster OS1-128 Rev6、Rev8、Livox Mid-360 和 RoboSense Fairy96](soyai_description/preview/upper_comparison.png)](soyai_description/preview/upper_comparison.png)
+
 <p align="center">
   <a href="soyai_description/preview/soyai_default.png">
     <img src="soyai_description/preview/soyai_default.png" width="640" alt="Ranger Mini V3 底盘搭载索亚上装和 Ouster OS1-128 Rev6 激光雷达">

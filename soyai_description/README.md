@@ -2,7 +2,7 @@
 
 ROS 2 Humble 模型包。底盘、上装、OS1 Rev6、OS1 Rev8、Mid-360 和 Fairy96 可分别使用。工控机目录为 `~/navigation_sim_ws/soyai_description`，已编译时直接从第二步开始。
 
-[默认整车装配图（Rev6）](preview/soyai_default.png) · [离线三维查看器](preview/soyai_3d.html)
+[四款雷达上装对比图](preview/upper_comparison.png) · [默认整车装配图（Rev6）](preview/soyai_default.png) · [离线三维查看器](preview/soyai_3d.html)
 
 用 Chrome 或 Edge 打开查看器，切换雷达、旋转和放大安装位。可导出毫米单位的装配 STL，仅供查看，Fairy96 为简化外壳。
 
