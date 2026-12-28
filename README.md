@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="soyai_description/preview/soyai_default.png">
-    <img src="soyai_description/preview/soyai_default.png" width="640" alt="Ranger Mini V3 底盘搭载索亚上装和 Ouster OS1-128 Rev6 激光雷达">
+    <img src="soyai_description/preview/soyai_default.png" width="480" alt="Ranger Mini V3 底盘搭载索亚上装和 Ouster OS1-128 Rev6 激光雷达">
   </a>
   <br>
   默认配置 · Ranger Mini V3 底盘 + 索亚上装 + Ouster OS1-128 Rev6
