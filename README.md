@@ -18,6 +18,16 @@
 
 **本仓库仅用于仿真。** 在 Gazebo 中运行 Ranger Mini V3，用 FAST-LIO 建图，再用 Nav2 定位和导航。四款雷达均有对应的模型、仿真插件和示例地图，无需连接实车、雷达或 RTK。想先看效果，完成第 1 步后直接按第 2 步导航。
 
+## Rev8 室内外彩色点云建图成果
+
+使用 Ouster OS1-128 Rev8 激光雷达在室内走廊和室外园区采集数据，生成的 RGB 彩色点云地图采用 3 cm 体素。室内地图展示了双环走廊的布局、转角和中间连接通道，室外地图展示了建筑立面、园区道路、绿化带和地面标线。
+
+以下为实景采集成果，仓库中的 Gazebo 仿真不生成 RGB 彩色点云。点击图片可查看原图。
+
+| 室内走廊 · 3,094,882 个点 | 室外园区 · 35,805,651 个点 |
+|:---:|:---:|
+| [![Rev8 室内双环走廊彩色点云地图，含俯视图和通道局部视图](docs/images/rev8_indoor_rgb.png)](docs/images/rev8_indoor_rgb.png) | [![Rev8 室外园区彩色点云地图，含建筑立面、道路和绿化带](docs/images/rev8_outdoor_rgb.png)](docs/images/rev8_outdoor_rgb.png) |
+
 ## URDF 模型位置
 
 所有 URDF 和 Xacro 文件都在仓库根目录下的 [`soyai_description/urdf/`](soyai_description/urdf/) 文件夹。按本文默认路径下载后，工控机上的完整路径为 `/home/nvidia/navigation_sim_ws/soyai_description/urdf/`。
