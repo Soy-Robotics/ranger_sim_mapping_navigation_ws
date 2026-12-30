@@ -60,12 +60,17 @@ E.SubElement(pose_plugin, 'update_frequency').text = '50'
 model.insert(0, E.Element('pose'))
 scene_name = os.environ.get('RANGER_SCENE', 'loop_corridor')
 spawns = {'mapping_test': '-3.0 -1.2 0.02 0 0 0',
+          'floor16': '0 0 0.02 0 0 0',
           'high_speed_corridor': '-34 0 0.02 0 0 0',
           'loop_corridor': '-13.5 -10.5 0.02 0 0 0'}
 if scene_name not in spawns:
     raise ValueError(f'Unknown Ranger scene: {scene_name}')
 model.find('pose').text = spawns[scene_name]
 world = E.parse(scene / f'worlds/{scene_name}.sdf')
+if scene_name == 'floor16':
+    # The assembled SDF is written to /tmp, away from the installed mesh.
+    mesh = scene / 'worlds' / 'floor16' / 'corridor.obj'
+    world.find(".//model[@name='observed_surfaces']//mesh/uri").text = mesh.resolve(strict=True).as_uri()
 if os.getenv('RANGER_SIM_HEADLESS') == 'true':
     world.find('.//render_engine').text = 'ogre2'
 world.find('world').append(model)

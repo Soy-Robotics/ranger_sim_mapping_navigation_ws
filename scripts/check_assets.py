@@ -19,9 +19,22 @@ def check(condition, description):
 def main():
     for path in (ROOT / "src").glob("*/package.xml"):
         ET.parse(path)
-    for name in ("loop_corridor", "mapping_test", "high_speed_corridor"):
+    scenes = ("loop_corridor", "mapping_test", "high_speed_corridor", "floor16")
+    for name in scenes:
         world = ET.parse(SCENES / (name + ".sdf")).find("world")
         check(world is not None, name)
+    floor = ET.parse(SCENES / "floor16.sdf").find("world")
+    check(floor.get("name") == "floor16" and len(floor.findall(".//collision")) == 69,
+          "16F world or collision count")
+    check(len([m for m in floor.findall("model") if m.get("name", "").startswith("fixture_")]) == 4,
+          "16F fire cabinets")
+    check(floor.findtext(".//mesh/uri") == "model://floor16/corridor.obj", "16F mesh URI")
+    assets = SCENES / "floor16"
+    check("mtllib corridor.mtl" in (assets / "corridor.obj").read_text().splitlines(), "16F OBJ")
+    check("map_Kd interior.png" in (assets / "corridor.mtl").read_text().splitlines(), "16F material")
+    with Image.open(assets / "interior.png") as atlas:
+        atlas.verify()
+    check((SCENES.parent / "config/floor16_gui.config").is_file(), "16F camera")
     check(ET.parse(MODEL / "package.xml").findtext("name") == MODEL.name, "Model package")
     check(not list((ROOT / "src").glob("*_description/package.xml")), "Duplicate description package")
     check(ET.parse(MODEL / "worlds/stand.sdf").find("world") is not None, "Lidar stand")
@@ -91,7 +104,7 @@ def main():
         check(image.size == (722, 584), "Map size")
         check(image.getextrema() == (0, 254),
               "Expected occupied (0) and free (254) cells")
-    print(f"OK: 4 worlds, {len(variants)} models, 6 CAD files, {len(meshes)} meshes, 4 lidar maps + legacy ring_demo_1346")
+    print(f"OK: {len(scenes) + 1} worlds, {len(variants)} models, 6 CAD files, {len(meshes)} meshes, 4 lidar maps + legacy ring_demo_1346")
 
 
 if __name__ == "__main__":

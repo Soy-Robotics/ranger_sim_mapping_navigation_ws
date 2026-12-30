@@ -56,7 +56,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('mode', choices=['mapping', 'nav']),
         DeclareLaunchArgument('scene', default_value='loop_corridor',
-                              choices=['loop_corridor', 'high_speed_corridor', 'mapping_test']),
+                              choices=['loop_corridor', 'high_speed_corridor', 'mapping_test', 'floor16']),
         DeclareLaunchArgument('headless', default_value='false'),
         DeclareLaunchArgument('show_rviz', default_value='true'),
         DeclareLaunchArgument('map', default_value=''),

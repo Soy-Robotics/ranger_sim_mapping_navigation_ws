@@ -8,7 +8,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('mode', choices=['mapping', 'nav', 'convert'])
     p.add_argument('name', nargs='?', help='map name or existing YAML for nav')
-    p.add_argument('--scene', choices=['loop_corridor', 'mapping_test', 'high_speed_corridor'],
+    p.add_argument('--scene', choices=['loop_corridor', 'mapping_test', 'high_speed_corridor', 'floor16'],
                    default='loop_corridor')
     p.add_argument('--lidar', choices=['ouster', 'ouster_rev8', 'mid360', 'fairy'], default='ouster',
                    help='Select the physical sensor and its simulated data pipeline')

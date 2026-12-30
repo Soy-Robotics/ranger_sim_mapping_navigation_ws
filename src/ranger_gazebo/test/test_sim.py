@@ -11,6 +11,24 @@ from ranger_gazebo.maps import named_map, checked_map, require_sim, convert
 from ranger_gazebo.motion_control_node import MotionControlNode as Drive
 
 
+def test_floor16_scene(monkeypatch, tmp_path):
+    monkeypatch.setenv('TMPDIR', str(tmp_path))
+    monkeypatch.setenv('RANGER_SCENE', 'floor16')
+    monkeypatch.setenv('RANGER_LIDAR', 'ouster_rev8')
+    output = subprocess.check_output(
+        ['ros2', 'run', 'ranger_mapping_test_scene', 'prepare_scene'], text=True)
+    world = ET.parse(output.strip().splitlines()[-1]).find('world')
+    assert world.get('name') == 'floor16'
+    robot = world.find("model[@name='ranger_mini_v3_upper']")
+    assert list(map(float, robot.findtext('pose').split())) == [0, 0, .02, 0, 0, 0]
+    mesh = Path(share('ranger_mapping_test_scene')) / 'worlds/floor16/corridor.obj'
+    assert world.findtext("model[@name='observed_surfaces']//mesh/uri") == mesh.resolve().as_uri()
+    for name in ('corridor.obj', 'corridor.mtl', 'interior.png'):
+        assert (mesh.parent / name).is_file()
+    world.remove(robot)
+    assert len(world.findall('.//collision')) == 69
+
+
 def test_geometry(monkeypatch):
     monkeypatch.setenv('RANGER_LIDAR','ouster')
     model = ET.fromstring(subprocess.check_output(
