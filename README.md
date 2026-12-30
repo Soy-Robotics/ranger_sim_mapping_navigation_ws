@@ -24,9 +24,9 @@
 
 以下为实景采集成果，仓库中的 Gazebo 仿真不生成 RGB 彩色点云。点击图片可查看原图。
 
-| 室内走廊 · 3,094,882 个点 | 室外园区 · 35,805,651 个点 |
+| 16 层走廊 · FAST-LIO2 · 2,856,179 个点 | 室外园区 · 35,805,651 个点 |
 |:---:|:---:|
-| [![Rev8 室内双环走廊彩色点云地图，含俯视图和通道局部视图](docs/images/rev8_indoor_rgb.png)](docs/images/rev8_indoor_rgb.png) | [![Rev8 室外园区彩色点云地图，含建筑立面、道路和绿化带](docs/images/rev8_outdoor_rgb.png)](docs/images/rev8_outdoor_rgb.png) |
+| [![Rev8 与 FAST-LIO2 生成的 16 层双环走廊彩色点云地图，含回环优化后的俯视图、斜视图和四处通道近景](docs/images/rev8_fastlio2_16f.jpg)](docs/images/rev8_fastlio2_16f.jpg) | [![Rev8 室外园区彩色点云地图，含建筑立面、道路和绿化带](docs/images/rev8_outdoor_rgb.png)](docs/images/rev8_outdoor_rgb.png) |
 
 ## URDF 模型位置
 
