@@ -23,6 +23,8 @@
 .DS_Store
 Thumbs.db
 /runs/
+/scenes/.b2g_*/
+/scenes/.work_*/
 /deps/
 /src/FAST_LIO/Log/*.txt
 !/maps/livox01_2d/

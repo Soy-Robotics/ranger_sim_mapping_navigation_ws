@@ -18,6 +18,8 @@
 
 **本仓库仅用于仿真。** 在 Gazebo 中运行 Ranger Mini V3，用 FAST-LIO 建图，再用 Nav2 定位和导航。四款雷达均有对应的模型、仿真插件和示例地图，无需连接实车、雷达或 RTK。想先看效果，完成第 1 步后直接按第 2 步导航。
 
+**已有 Ouster 彩色点云和 IMU 录制数据？** [`bag_to_gazebo`](src/bag_to_gazebo/README.md) 可以从 ROS 2 bag 自动重建带实景纹理和碰撞体的 Gazebo 室内场景。只做场景重建时，单独编译这个功能包即可。
+
 ## Rev8 室内外彩色点云建图成果
 
 使用 Ouster OS1-128 Rev8 激光雷达在室内走廊和室外园区采集数据，生成的 RGB 彩色点云地图采用 3 cm 体素。室内地图展示了双环走廊的布局、转角和中间连接通道，室外地图展示了建筑立面、园区道路、绿化带和地面标线。
@@ -78,7 +80,7 @@ rosdep install --from-paths src soyai_description --ignore-src --rosdistro humbl
 bash scripts/build.sh
 ```
 
-看到 `12 packages finished` 后继续。内存不足时用 `WORKERS=1 JOBS=1 bash scripts/build.sh` 编译。
+确认编译汇总中没有失败或中止的包后继续。内存不足时用 `WORKERS=1 JOBS=1 bash scripts/build.sh` 编译。
 
 **每次新开终端都先执行下面两行。** 默认环廊的建图和导航各用两个终端，A 运行仿真，B 下发任务。脚本将仿真限制在本机 ROS 域 100。
 
@@ -88,6 +90,25 @@ source scripts/env.sh
 ```
 
 **[1 层大厅与展廊](scenes/floor1/README.md)** 使用独立的单终端入口。关闭已有仿真后，执行 `python3 scripts/floor1/run.py nav` 使用自带地图测试 11 个目标，或执行 `python3 scripts/floor1/run.py all` 先自动建图再导航。两种方式均使用带噪声的 Rev8、IMU 和 FAST-LIO 里程计。脚本将逐站核验 5 厘米目标误差。
+
+### 从录制的 bag 生成 Gazebo 场景（可选）
+
+全仓编译已包含 [`bag_to_gazebo`](src/bag_to_gazebo/README.md)。在已加载环境的终端中，将 `BAG` 改为实际的 ROS 2 bag 目录。默认输入是 `/ouster/points` 上带逐点时间和 RGB 的有序点云，以及 `/ouster/imu` 上的同步 IMU。原始录制需自行提供。
+
+```bash
+BAG="$HOME/bags/floor1"
+ros2 bag info "$BAG"
+ros2 run bag_to_gazebo convert "$BAG" --name floor1_auto --preview
+```
+
+无图形桌面时省略 `--preview`。转换成功后，`scenes/floor1_auto/` 中包含 SDF 世界、纹理网格、轨迹、平面图和重建报告。同名目录受保护，重新生成请更换 `--name`。已有场景可直接校验或打开。
+
+```bash
+ros2 run bag_to_gazebo preview scenes/floor1_auto --check
+ros2 run bag_to_gazebo preview scenes/floor1_auto
+```
+
+新场景只包含静态环境。上面的 11 站导航使用仓库自带的 `scenes/floor1/`、配套地图和路线。新录制的场景需单独配置机器人、地图和目标点。详见[独立安装、录制要求、参数与排错](src/bag_to_gazebo/README.md)。
 
 ## 2. 切换雷达，使用自带地图导航
 
