@@ -70,7 +70,7 @@ sudo apt install -y git build-essential cmake python3-colcon-common-extensions \
   libpcl-dev libeigen3-dev libignition-gazebo6-dev libignition-transport11-dev \
   ros-humble-pcl-ros ros-humble-pcl-conversions ros-humble-ros-gz \
   ros-humble-navigation2 ros-humble-nav2-bringup ros-humble-xacro
-git clone https://github.com/Soy-Robotics/ranger_sim_mapping_navigation_ws.git ~/navigation_sim_ws
+git clone https://github.com/Soy-Robotics/soy_navkit_sim.git ~/navigation_sim_ws
 cd ~/navigation_sim_ws
 test -f /etc/ros/rosdep/sources.list.d/20-default.list || sudo rosdep init
 rosdep update
