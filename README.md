@@ -28,33 +28,6 @@
 |:---:|:---:|
 | [![Rev8 室内双环走廊彩色点云地图，含俯视图和通道局部视图](docs/images/rev8_indoor_rgb.png)](docs/images/rev8_indoor_rgb.png) | [![Rev8 室外园区彩色点云地图，含建筑立面、道路和绿化带](docs/images/rev8_outdoor_rgb.png)](docs/images/rev8_outdoor_rgb.png) |
 
-## 16 层实景纹理走廊
-
-用 Rev8 点云拟合走廊布局，用手机视频制作墙面、门、电梯厅和消防箱贴图。场景包含 69 个碰撞体，其中 4 个是消防箱。黄黑警示线仅作地面标记。部分门窗使用重复纹理，透过玻璃看到的室内空间没有单独建模。
-
-[![Gazebo 中的 16 层北侧走廊和消防箱](docs/images/floor16.png)](docs/images/floor16.png)
-
-完成下方第 1 步的编译并加载环境后，可以单独预览[场景文件](src/ranger_mapping_test_scene/worlds/floor16.sdf)。预览从北侧消防箱附近开始，不加载机器人。
-
-```bash
-ros2 run ranger_mapping_test_scene start_scene --view-floor16
-```
-
-若要使用 Ranger Mini V3 建图，关闭预览后执行以下命令。机器人从南侧走廊原点出发，朝向 +X。已存在同名地图时，请换一个新名字。
-
-```bash
-ros2 run ranger_gazebo demo mapping floor16_rev8 --scene floor16 --lidar ouster_rev8
-```
-
-在另一个已加载环境的终端运行 `ros2 run ranger_gazebo teleop_keyboard` 驾驶仿真机器人。按第 3 步保存点云并关闭建图进程，然后转换地图并启动导航。
-
-```bash
-ros2 run ranger_gazebo demo convert floor16_rev8
-ros2 run ranger_gazebo demo nav floor16_rev8 --scene floor16 --lidar ouster_rev8
-```
-
-在 RViz 中用 **2D Pose Estimate** 设置初始位姿，再用 **Nav2 Goal** 指定目标。默认环廊的自动巡检路线和示例地图不适用于 16 层。上述命令沿用仓库自带的建图与导航配置。
-
 ## URDF 模型位置
 
 所有 URDF 和 Xacro 文件都在仓库根目录下的 [`soyai_description/urdf/`](soyai_description/urdf/) 文件夹。按本文默认路径下载后，工控机上的完整路径为 `/home/nvidia/navigation_sim_ws/soyai_description/urdf/`。

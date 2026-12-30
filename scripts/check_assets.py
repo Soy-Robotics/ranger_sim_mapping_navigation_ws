@@ -8,7 +8,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "soyai_description"
-SCENES = ROOT / "src/ranger_mapping_test_scene/worlds"
+SCENES = ROOT / "scenes"
 
 
 def check(condition, description):
@@ -19,11 +19,19 @@ def check(condition, description):
 def main():
     for path in (ROOT / "src").glob("*/package.xml"):
         ET.parse(path)
-    scenes = ("loop_corridor", "mapping_test", "high_speed_corridor", "floor16")
-    for name in scenes:
-        world = ET.parse(SCENES / (name + ".sdf")).find("world")
-        check(world is not None, name)
-    floor = ET.parse(SCENES / "floor16.sdf").find("world")
+    cameras = {
+        "loop_corridor": "loop_corridor_gui.config",
+        "mapping_test": "gui.config",
+        "high_speed_corridor": "high_speed_gui.config",
+        "floor16": "floor16_gui.config",
+    }
+    for name, camera in cameras.items():
+        check((SCENES / name / camera).is_file(), name + " camera")
+    worlds = {}
+    for name in (*cameras, "stand"):
+        worlds[name] = ET.parse(SCENES / name / (name + ".sdf")).find("world")
+        check(worlds[name] is not None, name)
+    floor = worlds["floor16"]
     check(floor.get("name") == "floor16" and len(floor.findall(".//collision")) == 69,
           "16F world or collision count")
     check(len([m for m in floor.findall("model") if m.get("name", "").startswith("fixture_")]) == 4,
@@ -34,10 +42,8 @@ def main():
     check("map_Kd interior.png" in (assets / "corridor.mtl").read_text().splitlines(), "16F material")
     with Image.open(assets / "interior.png") as atlas:
         atlas.verify()
-    check((SCENES.parent / "config/floor16_gui.config").is_file(), "16F camera")
     check(ET.parse(MODEL / "package.xml").findtext("name") == MODEL.name, "Model package")
     check(not list((ROOT / "src").glob("*_description/package.xml")), "Duplicate description package")
-    check(ET.parse(MODEL / "worlds/stand.sdf").find("world") is not None, "Lidar stand")
     for file in (MODEL / "urdf").glob("*.xacro"):
         ET.parse(file)
     meshes = set()
@@ -104,7 +110,7 @@ def main():
         check(image.size == (722, 584), "Map size")
         check(image.getextrema() == (0, 254),
               "Expected occupied (0) and free (254) cells")
-    print(f"OK: {len(scenes) + 1} worlds, {len(variants)} models, 6 CAD files, {len(meshes)} meshes, 4 lidar maps + legacy ring_demo_1346")
+    print(f"OK: {len(worlds)} worlds, {len(variants)} models, 6 CAD files, {len(meshes)} meshes, 4 lidar maps + legacy ring_demo_1346")
 
 
 if __name__ == "__main__":
