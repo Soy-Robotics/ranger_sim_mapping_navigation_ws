@@ -66,7 +66,7 @@
 source /opt/ros/humble/setup.bash
 sudo apt update
 sudo apt install -y git build-essential cmake python3-colcon-common-extensions \
-  python3-rosdep python3-dev python3-numpy python3-yaml python3-pil \
+  python3-rosdep python3-dev python3-numpy python3-yaml python3-pil python3-scipy python3-opencv \
   libpcl-dev libeigen3-dev libignition-gazebo6-dev libignition-transport11-dev \
   ros-humble-pcl-ros ros-humble-pcl-conversions ros-humble-ros-gz \
   ros-humble-navigation2 ros-humble-nav2-bringup ros-humble-xacro
@@ -80,12 +80,14 @@ bash scripts/build.sh
 
 看到 `12 packages finished` 后继续。内存不足时用 `WORKERS=1 JOBS=1 bash scripts/build.sh` 编译。
 
-**每次新开终端都先执行下面两行。** 建图和导航各用两个终端，A 运行仿真，B 下发任务。脚本将仿真限制在本机 ROS 域 100。
+**每次新开终端都先执行下面两行。** 默认环廊的建图和导航各用两个终端，A 运行仿真，B 下发任务。脚本将仿真限制在本机 ROS 域 100。
 
 ```bash
 cd ~/navigation_sim_ws
 source scripts/env.sh
 ```
+
+**[1 层大厅与展廊](scenes/floor1/README.md)** 使用独立的单终端入口。关闭已有仿真后，执行 `python3 scripts/floor1/run.py nav` 使用自带地图测试 11 个目标，或执行 `python3 scripts/floor1/run.py all` 先自动建图再导航。两种方式均使用带噪声的 Rev8、IMU 和 FAST-LIO 里程计。脚本将逐站核验 5 厘米目标误差。
 
 ## 2. 切换雷达，使用自带地图导航
 

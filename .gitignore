@@ -14,6 +14,7 @@
 *.mp4
 *.mkv
 /maps/*
+!/maps/f1nav_2d/
 !/maps/ring_demo_1346_2d/
 !/maps/ring_demo_1346_2d/ring_demo_1346.pgm
 !/maps/ring_demo_1346_2d/ring_demo_1346.yaml

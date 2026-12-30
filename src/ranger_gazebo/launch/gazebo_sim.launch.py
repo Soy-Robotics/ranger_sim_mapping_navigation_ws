@@ -102,11 +102,14 @@ def generate_launch_description():
         package='ranger_gazebo',
         executable='motion_control_node',
         name='motion_control_node',
+        remappings=[('/cmd_vel', LaunchConfiguration('drive_topic'))],
         parameters=[{'use_sim_time': True}],
         output='screen',
     )
 
     return LaunchDescription([
+        DeclareLaunchArgument('drive_topic', default_value='/cmd_vel',
+                              choices=['/cmd_vel', '/sim/precision_cmd']),
         DeclareLaunchArgument("headless", default_value="false"),
         DeclareLaunchArgument("scene", default_value=DEFAULT_SCENE, choices=SCENES),
         DeclareLaunchArgument("ign_partition", default_value="soy_sim_100"),

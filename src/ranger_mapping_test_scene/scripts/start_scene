@@ -6,11 +6,12 @@ mkdir -p "$plugin_dir"
 ln -sfn /usr/lib/$(gcc -print-multiarch)/ign-rendering-6/engine-plugins/libignition-rendering6-ogre.so.6 "$plugin_dir/libignition-rendering-ogre.so"
 export IGN_GAZEBO_PHYSICS_ENGINE_PATH=/usr/lib/$(gcc -print-multiarch)/ign-physics-5/engine-plugins
 export IGN_RENDERING_PLUGIN_PATH="$plugin_dir"
-if [[ "${1:-}" == "--view-floor16" ]]; then
+if [[ "${1:-}" == "--view-floor1" || "${1:-}" == "--view-floor16" ]]; then
     # Static preview on a separate transport partition, without the robot or ROS bridge.
-    export IGN_PARTITION="floor16_preview_$$_$(id -u)"
+    preview="${1#--view-}"
+    export IGN_PARTITION="${preview}_preview_$$_$(id -u)"
     export IGN_GAZEBO_RESOURCE_PATH="$share/worlds:${IGN_GAZEBO_RESOURCE_PATH:-}"
-    exec ign gazebo -v 3 --render-engine ogre --gui-config "$share/config/floor16_gui.config" "$share/worlds/floor16.sdf"
+    exec ign gazebo -v 3 --render-engine ogre --gui-config "$share/config/${preview}_gui.config" "$share/worlds/$preview.sdf"
 fi
 scene="$(ros2 run ranger_mapping_test_scene prepare_scene | tail -1)"
 export IGN_PARTITION="${IGN_PARTITION:-ranger_mapping_scene}"

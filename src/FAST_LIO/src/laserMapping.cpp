@@ -34,6 +34,7 @@
 // POSSIBILITY OF SUCH DAMAGE.
 #include <omp.h>
 #include <mutex>
+#include <stdexcept>
 #include <math.h>
 #include <thread>
 #include <fstream>
@@ -801,6 +802,7 @@ public:
         this->declare_parameter<bool>("publish.path_en", true);
         this->declare_parameter<bool>("publish.effect_map_en", false);
         this->declare_parameter<bool>("publish.map_en", false);
+        health_enabled_ = this->declare_parameter<bool>("publish.health_en", false);
         this->declare_parameter<bool>("publish.scan_publish_en", true);
         this->declare_parameter<bool>("publish.dense_publish_en", true);
         this->declare_parameter<bool>("publish.scan_bodyframe_pub_en", true);
@@ -808,6 +810,9 @@ public:
         this->declare_parameter<string>("map_file_path", "");
         this->declare_parameter<string>("common.lid_topic", "/livox/lidar");
         this->declare_parameter<string>("common.imu_topic", "/livox/imu");
+        const int imu_sensor_qos_depth = this->declare_parameter<int>("common.imu_sensor_qos_depth", 0);
+        if (imu_sensor_qos_depth < 0)
+            throw std::invalid_argument("common.imu_sensor_qos_depth must be nonnegative");
         this->declare_parameter<bool>("common.time_sync_en", false);
         this->declare_parameter<double>("common.time_offset_lidar_to_imu", 0.0);
         this->declare_parameter<double>("filter_size_corner", 0.5);
@@ -926,7 +931,12 @@ public:
         {
             sub_pcl_pc_ = this->create_subscription<sensor_msgs::msg::PointCloud2>(lid_topic, rclcpp::SensorDataQoS(), standard_pcl_cbk);
         }
-        sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(imu_topic, 10, imu_cbk);
+        // Keep existing profiles reliable at depth 10. High-rate IMUs can opt
+        // into SensorDataQoS with enough room for samples arriving during a scan.
+        rclcpp::QoS imu_qos(10);
+        if (imu_sensor_qos_depth > 0)
+            imu_qos = rclcpp::SensorDataQoS().keep_last(static_cast<size_t>(imu_sensor_qos_depth));
+        sub_imu_ = this->create_subscription<sensor_msgs::msg::Imu>(imu_topic, imu_qos, imu_cbk);
         pubLaserCloudFull_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_registered", 20);
         pubLaserCloudFull_body_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_registered_body", 20);
         pubLaserCloudEffect_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud_effected", 20);
@@ -1061,6 +1071,14 @@ private:
             double t_update_end = omp_get_wtime();
 
             /******* Publish odometry *******/
+            if (health_enabled_ && health_count_++ % 10 == 0)
+            {
+                const double now = this->now().seconds();
+                RCLCPP_INFO(this->get_logger(),
+                            "LIO_HEALTH sim=%.5f lio=%.5f lag=%.5f imu=%.5f cloud=%.5f backlog=%zu samples=%zu",
+                            now, lidar_end_time, now - lidar_end_time, last_timestamp_imu,
+                            last_timestamp_lidar, lidar_buffer.size(), Measures.imu.size());
+            }
             publish_odometry(pubOdomAftMapped_, tf_broadcaster_);
 
             /*** add the feature points to map kdtree ***/
@@ -1145,6 +1163,8 @@ private:
     rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr map_save_srv_;
 
     bool effect_pub_en = false, map_pub_en = false;
+    bool health_enabled_ = false;
+    size_t health_count_ = 0;
     int effect_feat_num = 0, frame_num = 0;
     double deltaT, deltaR, aver_time_consu = 0, aver_time_icp = 0, aver_time_match = 0, aver_time_incre = 0, aver_time_solve = 0, aver_time_const_H_time = 0;
     bool flg_EKF_converged, EKF_stop_flg = 0;

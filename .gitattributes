@@ -3,6 +3,7 @@
 *.dae binary
 *.png binary
 *.pgm binary
+*.npz binary
 *.gz binary
 *.xyz binary
 src/FAST_LIO/include/IKFoM_toolkit/mtk/types/S2.hpp -text

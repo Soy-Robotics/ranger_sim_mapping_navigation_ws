@@ -59,16 +59,19 @@ E.SubElement(pose_plugin, 'publish_nested_model_pose').text = 'true'
 E.SubElement(pose_plugin, 'update_frequency').text = '50'
 model.insert(0, E.Element('pose'))
 scene_name = os.environ.get('RANGER_SCENE', 'loop_corridor')
-spawns = {'floor16': '0 0 0.02 0 0 0',
+spawns = {'floor1': '0 0 0.02 0 0 0.0287',
+          'floor16': '0 0 0.02 0 0 0',
           'loop_corridor': '-13.5 -10.5 0.02 0 0 0'}
 if scene_name not in spawns:
     raise ValueError(f'Unknown Ranger scene: {scene_name}')
 model.find('pose').text = spawns[scene_name]
 world = E.parse(scene / f'worlds/{scene_name}.sdf')
-if scene_name == 'floor16':
-    # The assembled SDF is written to /tmp, away from the installed mesh.
-    mesh = scene / 'worlds' / 'floor16' / 'corridor.obj'
-    world.find(".//model[@name='observed_surfaces']//mesh/uri").text = mesh.resolve(strict=True).as_uri()
+# The assembled SDF is written to /tmp, away from the installed scene assets.
+for uri in world.findall(".//model[@name='observed_surfaces']//mesh/uri"):
+    if not uri.text.startswith(f'model://{scene_name}/'):
+        raise ValueError(f'Unexpected mesh URI for {scene_name}: {uri.text}')
+    mesh = scene / 'worlds' / uri.text.removeprefix('model://')
+    uri.text = mesh.resolve(strict=True).as_uri()
 if os.getenv('RANGER_SIM_HEADLESS') == 'true':
     world.find('.//render_engine').text = 'ogre2'
 world.find('world').append(model)

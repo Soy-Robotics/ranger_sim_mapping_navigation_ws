@@ -15,10 +15,11 @@ from ranger_gazebo.motion_control_node import MotionControlNode as Drive
 @pytest.mark.parametrize("scene,world_name,spawn", [
     ("loop_corridor", "ranger_loop_corridor", [-13.5, -10.5, .02, 0, 0, 0]),
     ("floor16", "floor16", [0, 0, .02, 0, 0, 0]),
+    ("floor1", "floor1", [0, 0, .02, 0, 0, .0287]),
 ])
 def test_scene(monkeypatch, tmp_path, scene, world_name, spawn):
     assert DEFAULT_SCENE == 'loop_corridor'
-    assert set(SCENES) == {'loop_corridor', 'floor16'}
+    assert set(SCENES) == {'loop_corridor', 'floor16', 'floor1'}
     package = Path(share('ranger_mapping_test_scene'))
     assert (package / 'config' / f'{scene}_gui.config').is_file()
     monkeypatch.setenv('TMPDIR', str(tmp_path))
@@ -33,14 +34,19 @@ def test_scene(monkeypatch, tmp_path, scene, world_name, spawn):
     assert world.get('name') == world_name
     robot = world.find("model[@name='ranger_mini_v3_upper']")
     assert list(map(float, robot.findtext('pose').split())) == spawn
-    if scene != 'floor16':
+    if scene == DEFAULT_SCENE:
         return
-    mesh = package / 'worlds/floor16/corridor.obj'
+    assets = package / 'worlds' / scene
+    files = {'floor1': ('lobby.obj', 'lobby.mtl', 'lobby.png'),
+             'floor16': ('corridor.obj', 'corridor.mtl', 'interior.png')}[scene]
+    mesh = assets / files[0]
     assert world.findtext("model[@name='observed_surfaces']//mesh/uri") == mesh.resolve().as_uri()
-    for name in ('corridor.obj', 'corridor.mtl', 'interior.png'):
-        assert (mesh.parent / name).is_file()
+    for name in files:
+        assert (assets / name).is_file()
     world.remove(robot)
-    assert len(world.findall('.//collision')) == 69
+    assert len(world.findall('.//collision')) == {'floor1': 184, 'floor16': 69}[scene]
+    if scene == 'floor1':
+        assert len(world.findall('.//collision/geometry/cylinder')) == 20
 
 
 def test_geometry(monkeypatch):
