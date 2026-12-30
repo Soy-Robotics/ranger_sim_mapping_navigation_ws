@@ -19,16 +19,9 @@ def check(condition, description):
 def main():
     for path in (ROOT / "src").glob("*/package.xml"):
         ET.parse(path)
-    cameras = {
-        "loop_corridor": "loop_corridor_gui.config",
-        "mapping_test": "gui.config",
-        "high_speed_corridor": "high_speed_gui.config",
-        "floor16": "floor16_gui.config",
-    }
-    for name, camera in cameras.items():
-        check((SCENES / name / camera).is_file(), name + " camera")
     worlds = {}
-    for name in (*cameras, "stand"):
+    for name in ("loop_corridor", "floor16"):
+        check((SCENES / name / (name + "_gui.config")).is_file(), name + " camera")
         worlds[name] = ET.parse(SCENES / name / (name + ".sdf")).find("world")
         check(worlds[name] is not None, name)
     floor = worlds["floor16"]

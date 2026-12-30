@@ -87,25 +87,16 @@ CAD 默认留在源码目录，不影响启动。若需安装到 share，编译�
 <xacro:livox_mid360 parent="base_link" xyz="0 0 0.5" rpy="0 0 0"/>
 ```
 
-## 5. 单独仿真雷达
+## 5. 雷达模型文件
 
-整车建图、导航、RViz 和单雷达测试共用本包的 Xacro。修改后请在工作空间根目录重新编译。仅预览模型可按第 1 步编译。Gazebo 仿真需按[工作空间说明](../README.md)安装依赖，保留工作空间根目录下的 [`scenes/stand/`](../scenes/stand/) 雷达测试台场景，以及 `src/` 中的三个雷达仿真功能包和 Livox 消息包。
+可在 [urdf/](urdf/) 中单独查看各款雷达的模型。要在 Gazebo 中使用雷达，请按[工作空间说明](../README.md)编译完整工作空间，启动整车建图或导航，再检查相应的雷达话题。
 
-```bash
-cd ~/navigation_sim_ws
-bash scripts/build.sh
-source scripts/env.sh
-ros2 launch soyai_description lidar_demo.launch.py lidar:=ouster
-```
-
-按 Ctrl+C 退出后，可将 `ouster` 改成 `ouster_rev8`、`mid360` 或 `fairy`。无界面运行时追加 `headless:=true`。另开终端进入同一工作空间并执行 `source scripts/env.sh`，再运行对应检查命令。
-
-| 雷达 | 单雷达入口及静态文件（urdf/） | 检查命令 |
+| 雷达 | Xacro 入口 | 静态 URDF |
 |---|---|---|
-| Fairy96 | `fairy.urdf.xacro`、`fairy.urdf` | `python3 scripts/check_fairy.py` |
-| OS1 Rev8 | `os1_rev8.urdf.xacro`、`os1_rev8.urdf` | `python3 scripts/check_os1.py --rev8 --stand` |
-| OS1 Rev6 | `os1.urdf.xacro`、`os1.urdf` | `python3 scripts/check_os1.py --stand` |
-| Mid-360 | `mid360.urdf.xacro`、`mid360.urdf` | `python3 scripts/check_livox.py` |
+| Fairy96 | [fairy.urdf.xacro](urdf/fairy.urdf.xacro) | [fairy.urdf](urdf/fairy.urdf) |
+| OS1 Rev8 | [os1_rev8.urdf.xacro](urdf/os1_rev8.urdf.xacro) | [os1_rev8.urdf](urdf/os1_rev8.urdf) |
+| OS1 Rev6 | [os1.urdf.xacro](urdf/os1.urdf.xacro) | [os1.urdf](urdf/os1.urdf) |
+| Mid-360 | [mid360.urdf.xacro](urdf/mid360.urdf.xacro) | [mid360.urdf](urdf/mid360.urdf) |
 
 ## 模型来源
 

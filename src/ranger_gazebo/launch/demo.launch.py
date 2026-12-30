@@ -10,6 +10,7 @@ from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from ranger_gazebo import DEFAULT_SCENE, SCENES
 from ranger_gazebo.maps import checked_map, require_sim, fit_nav_view
 
 
@@ -55,8 +56,7 @@ def setup(context):
 def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('mode', choices=['mapping', 'nav']),
-        DeclareLaunchArgument('scene', default_value='loop_corridor',
-                              choices=['loop_corridor', 'high_speed_corridor', 'mapping_test', 'floor16']),
+        DeclareLaunchArgument('scene', default_value=DEFAULT_SCENE, choices=SCENES),
         DeclareLaunchArgument('headless', default_value='false'),
         DeclareLaunchArgument('show_rviz', default_value='true'),
         DeclareLaunchArgument('map', default_value=''),

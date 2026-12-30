@@ -9,7 +9,6 @@
 ```bash
 cd ~/navigation_sim_ws
 source scripts/env.sh
-ros2 launch soyai_description lidar_demo.launch.py lidar:=fairy  # 单雷达
 ros2 run ranger_gazebo demo mapping fairy_new --lidar fairy      # 新建地图
 ros2 run ranger_gazebo demo nav fairy96 --lidar fairy            # 使用已有地图
 ```

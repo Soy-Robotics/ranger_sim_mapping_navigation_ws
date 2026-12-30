@@ -10,9 +10,8 @@
 | `ouster_rev8` | `libouster_os1_rev8_system.so`，Rev8 | `os128r8` | 规格书标称角度，10 Hz / 640 Hz |
 
 ```bash
-# 三选一
+# 选择一条命令预览整车或启动导航
 ros2 launch soyai_description display.launch.py lidar:=ouster_rev8
-ros2 launch soyai_description lidar_demo.launch.py lidar:=ouster_rev8
 ros2 run ranger_gazebo demo nav --lidar ouster_rev8
 ```
 
@@ -51,7 +50,7 @@ g++ -O3 -std=c++17 src/ouster_os1_sim/tools/rev8_mask.cpp -o /tmp/soyai_rev8_mas
 
 ## 在线检查
 
-启动仿真后另开终端，执行 `source scripts/env.sh`。单雷达使用 `python3 scripts/check_os1.py --rev8 --stand --frames 180`，建图使用 `python3 scripts/check_os1.py --rev8 --mapping`，导航使用 `python3 scripts/check_os1.py --rev8`。见[验证记录](../../docs/verification.md)。
+启动整车仿真后，在工作空间根目录另开终端，执行 `source scripts/env.sh`。建图时运行 `python3 scripts/check_os1.py --rev8 --mapping`，导航时运行 `python3 scripts/check_os1.py --rev8`。见[验证记录](../../docs/verification.md)。
 
 ### 整圈连续性检查
 

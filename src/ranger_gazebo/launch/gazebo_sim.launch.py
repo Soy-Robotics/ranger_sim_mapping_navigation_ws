@@ -18,6 +18,7 @@ from launch.actions import Shutdown, DeclareLaunchArgument, ExecuteProcess, SetE
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_prefix
+from ranger_gazebo import DEFAULT_SCENE, SCENES
 
 MODEL_NAME = 'ranger_mini_v3_upper'
 _instance_lock = None
@@ -107,7 +108,7 @@ def generate_launch_description():
 
     return LaunchDescription([
         DeclareLaunchArgument("headless", default_value="false"),
-        DeclareLaunchArgument("scene", default_value="loop_corridor"),
+        DeclareLaunchArgument("scene", default_value=DEFAULT_SCENE, choices=SCENES),
         DeclareLaunchArgument("ign_partition", default_value="soy_sim_100"),
         DeclareLaunchArgument("ros_domain_id", default_value="100", choices=["100"]),
         DeclareLaunchArgument("ros_localhost_only", default_value="1", choices=["1"]),

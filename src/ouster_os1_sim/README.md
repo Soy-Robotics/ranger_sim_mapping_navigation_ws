@@ -27,24 +27,6 @@ ros2 run ranger_gazebo ring_tour --initialize --map-lidar ouster --end 3
 
 自行建图时，在终端 A 使用 `ros2 run ranger_gazebo demo mapping os128_new --lidar ouster`。在终端 B 运行 `ros2 run ranger_gazebo ring_survey`。看到 `SURVEY_COMPLETE` 后保持 A 运行，在 B 执行 `ros2 service call /map_save std_srvs/srv/Trigger '{}'`。确认保存成功再退出 A，运行 `ros2 run ranger_gazebo demo convert os128_new`，导航时将地图名改为 `os128_new`。
 
-## 单独运行雷达
-
-按[工作空间说明](../../README.md)编译。先停止整车仿真，在终端 A 执行以下命令。
-
-```bash
-cd ~/navigation_sim_ws
-source scripts/env.sh
-ros2 launch soyai_description lidar_demo.launch.py lidar:=ouster
-```
-
-终端 B 检查数据。
-
-```bash
-cd ~/navigation_sim_ws
-source scripts/env.sh
-python3 scripts/check_os1.py --stand
-```
-
 ## 实车接口
 
 | 话题 | 类型 | 坐标系 | 仿真频率 |

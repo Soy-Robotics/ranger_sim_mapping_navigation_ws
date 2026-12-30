@@ -17,12 +17,5 @@ export IGN_PARTITION="${IGN_PARTITION:-ranger_mapping_scene}"
 if [[ "${RANGER_SIM_HEADLESS:-false}" == "true" ]]; then
     exec ign gazebo --headless-rendering -s -r -v 3 --physics-engine libignition-physics5-dartsim-plugin.so.5 "$scene"
 fi
-gui_config="$share/config/gui.config"
-if [[ "${RANGER_SCENE:-loop_corridor}" == "high_speed_corridor" ]]; then
-    gui_config="$share/config/high_speed_gui.config"
-elif [[ "${RANGER_SCENE:-loop_corridor}" == "loop_corridor" ]]; then
-    gui_config="$share/config/loop_corridor_gui.config"
-elif [[ "${RANGER_SCENE:-loop_corridor}" == "floor16" ]]; then
-    gui_config="$share/config/floor16_gui.config"
-fi
+gui_config="$share/config/${RANGER_SCENE:-loop_corridor}_gui.config"
 exec ign gazebo -r -v 3 --physics-engine libignition-physics5-dartsim-plugin.so.5 --render-engine ogre --gui-config "$gui_config" "$scene"

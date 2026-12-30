@@ -148,11 +148,10 @@ ros2 run ranger_gazebo demo nav rev8_new --lidar ouster_rev8
 
 [整车与雷达模型](soyai_description/README.md) · [三维查看器](soyai_description/preview/soyai_3d.html) · [工控机验证结果](docs/verification.md)
 
-下载仓库后，可用浏览器打开本地的 `soyai_description/preview/soyai_3d.html` 旋转模型和切换雷达。整车模型入口是 [soyai.urdf.xacro](soyai_description/urdf/soyai.urdf.xacro)。独立查看时先关闭整车仿真，再任选一条命令，将 `ouster_rev8` 换成第 2 步的雷达参数。
+下载仓库后，可用浏览器打开本地的 `soyai_description/preview/soyai_3d.html` 旋转模型和切换雷达。整车模型入口是 [soyai.urdf.xacro](soyai_description/urdf/soyai.urdf.xacro)。要在 RViz 中预览整车，请先关闭仿真，再运行下方命令。可将 `ouster_rev8` 换成第 2 步的其他雷达参数。
 
 ```bash
-ros2 launch soyai_description display.launch.py lidar:=ouster_rev8     # RViz 整车
-ros2 launch soyai_description lidar_demo.launch.py lidar:=ouster_rev8  # Gazebo 单雷达
+ros2 launch soyai_description display.launch.py lidar:=ouster_rev8
 ```
 
 整车导航时，在另一个已加载环境的终端运行对应检查。

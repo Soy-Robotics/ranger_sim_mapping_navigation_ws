@@ -7,21 +7,35 @@ from pathlib import Path
 import pytest
 import yaml
 from ament_index_python.packages import get_package_share_directory as share
+from ranger_gazebo import DEFAULT_SCENE, SCENES
 from ranger_gazebo.maps import named_map, checked_map, require_sim, convert
 from ranger_gazebo.motion_control_node import MotionControlNode as Drive
 
 
-def test_floor16_scene(monkeypatch, tmp_path):
+@pytest.mark.parametrize("scene,world_name,spawn", [
+    ("loop_corridor", "ranger_loop_corridor", [-13.5, -10.5, .02, 0, 0, 0]),
+    ("floor16", "floor16", [0, 0, .02, 0, 0, 0]),
+])
+def test_scene(monkeypatch, tmp_path, scene, world_name, spawn):
+    assert DEFAULT_SCENE == 'loop_corridor'
+    assert set(SCENES) == {'loop_corridor', 'floor16'}
+    package = Path(share('ranger_mapping_test_scene'))
+    assert (package / 'config' / f'{scene}_gui.config').is_file()
     monkeypatch.setenv('TMPDIR', str(tmp_path))
-    monkeypatch.setenv('RANGER_SCENE', 'floor16')
+    if scene == DEFAULT_SCENE:
+        monkeypatch.delenv('RANGER_SCENE', raising=False)
+    else:
+        monkeypatch.setenv('RANGER_SCENE', scene)
     monkeypatch.setenv('RANGER_LIDAR', 'ouster_rev8')
     output = subprocess.check_output(
         ['ros2', 'run', 'ranger_mapping_test_scene', 'prepare_scene'], text=True)
     world = ET.parse(output.strip().splitlines()[-1]).find('world')
-    assert world.get('name') == 'floor16'
+    assert world.get('name') == world_name
     robot = world.find("model[@name='ranger_mini_v3_upper']")
-    assert list(map(float, robot.findtext('pose').split())) == [0, 0, .02, 0, 0, 0]
-    mesh = Path(share('ranger_mapping_test_scene')) / 'worlds/floor16/corridor.obj'
+    assert list(map(float, robot.findtext('pose').split())) == spawn
+    if scene != 'floor16':
+        return
+    mesh = package / 'worlds/floor16/corridor.obj'
     assert world.findtext("model[@name='observed_surfaces']//mesh/uri") == mesh.resolve().as_uri()
     for name in ('corridor.obj', 'corridor.mtl', 'interior.png'):
         assert (mesh.parent / name).is_file()

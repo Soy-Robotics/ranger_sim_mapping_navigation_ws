@@ -43,13 +43,10 @@ def main():
     parser.add_argument('--reference-bag',type=Path)
     parser.add_argument('--rev8', action='store_true', help='Check OS1-128 Rev8 instead of Rev6')
     parser.add_argument('--mapping',action='store_true')
-    parser.add_argument('--stand',action='store_true',help='Bare sensor, no vehicle or self filter')
     parser.add_argument('--frames',type=int,default=10,help='Minimum number of consecutive scans')
     args=parser.parse_args()
     if args.frames<2:
         parser.error('At least two frames are required')
-    if args.stand and args.mapping:
-        parser.error('Select only one mode')
     config=Path(get_package_share_directory('ouster_os1_sim'))/'config'
     cal=np.loadtxt(config/('rev8_128.csv' if args.rev8 else 'os1_128.csv'),delimiter=',',skiprows=1)
     body=np.loadtxt(config/('rev8_body.csv' if args.rev8 else 'soy_body.csv'),delimiter=',',skiprows=1)
@@ -69,8 +66,6 @@ def main():
         if topic=='imu':
             imu.append(stamp(m))
     topics={'points':'/ouster/points','imu':'/ouster/imu','filtered':'/ouster/points_filtered'}
-    if args.stand:
-        topics.pop('filtered')
     if args.mapping:
         topics['fastlio']='/sim/ouster/fastlio'
     from rclpy.qos import QoSProfile, ReliabilityPolicy
@@ -89,8 +84,7 @@ def main():
         raw=samples['points']
         expected=('os_lidar',1024,128,48,49152,False,False,[(*i,1) for i in FIELDS])
         assert layout(raw)==expected and len(raw.data)==6291456,layout(raw)
-        if not args.stand:
-            assert layout(samples['filtered'])==expected
+        assert layout(samples['filtered'])==expected
         assert samples['imu'].header.frame_id=='os_imu'
         print('PointCloud2',layout(raw))
         if args.reference_bag:
@@ -129,11 +123,10 @@ def main():
             errors.append(np.max(np.abs(values[valid]-xyz[valid])))
         assert max(errors)<1.e-5 and np.count_nonzero(valid)>20000
         print('Valid returns:',int(valid.sum()),'Max XYZ residual (m):',max(errors))
-        if not args.stand:
-            own=distance[rows,cols]
-            removed=np.count_nonzero(~np.isfinite(field(samples['filtered'],'x')[rows,cols]))
-            print('CAD mask candidates:',len(rows),'close hits:',np.count_nonzero((own>.2)&(own<.65)),'filtered:',removed)
-            assert np.count_nonzero((own>.2)&(own<.65))>len(body)*.98 and removed>len(body)*.98
+        own=distance[rows,cols]
+        removed=np.count_nonzero(~np.isfinite(field(samples['filtered'],'x')[rows,cols]))
+        print('CAD mask candidates:',len(rows),'close hits:',np.count_nonzero((own>.2)&(own<.65)),'filtered:',removed)
+        assert np.count_nonzero((own>.2)&(own<.65))>len(body)*.98 and removed>len(body)*.98
         if args.mapping:
             private=samples['fastlio']
             assert field(private,'ring').dtype==np.uint8
